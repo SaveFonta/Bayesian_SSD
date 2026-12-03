@@ -1,0 +1,5 @@
+^README\.md$
+^_pkgdown\.yml$
+^docs$
+^\.github$
+^cran-comments\.md$

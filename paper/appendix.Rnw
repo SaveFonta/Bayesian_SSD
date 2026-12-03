@@ -1,0 +1,220 @@
+% appendix.Rnw: the appendices A to D of the paper, included as a knitr child of main.Rnw (see the last lines of main.Rnw).
+% Chunk options, the external chunks of analysis/Scripts/05_paper_tables_figures.R and the working directory come from main.Rnw.
+\clearpage
+\appendix
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\renewcommand{\theequation}{\thesection\arabic{equation}}
+\renewcommand{\thetable}{\thesection\arabic{table}}
+\renewcommand{\thefigure}{\thesection\arabic{figure}}
+
+\section{Proof of the Closed Form Average Power}\label{app:closed}
+
+\paragraph{Derivation of the posterior decision rule}
+
+Let $\bar y_C$ and $\bar y_T$ be the observed sample means of the control and treatment arms.
+Conditional on the true parameters, independently,
+\begin{align*}
+  \bar y_C \mid \theta_C &\sim N(\theta_C, v_C^2), \qquad \text{where} \qquad v_C^2 = \frac{\sigma^2}{n_C},\\
+  \bar y_T \mid \theta_T &\sim N(\theta_T, v_T^2), \qquad \text{where} \qquad v_T^2 = \frac{\sigma^2}{n_T},
+\end{align*}
+where $\sigma^2$ is known. The treatment effect is $\delta = \theta_T - \theta_C$ and the null value is zero, as in
+Section~\ref{sec:model}.
+
+The analysis prior on the control mean is
+$\pi_A(\theta_C) = N(\mu_A, \sigma_A^2)$ with $\sigma_A^2 = \sigma^2/n_A$, and the prior on the treatment mean is flat.
+By normal normal conjugacy, $\theta_C \mid \bar y_C \sim N(\mu_{\mathrm{post}}, \sigma_{\mathrm{post}}^2)$ with
+\[
+  \sigma_{\mathrm{post}}^2 = \left(\frac{1}{\sigma_A^2} + \frac{1}{v_C^2}\right)^{-1}
+  = \left(\frac{n_A}{\sigma^2} + \frac{n_C}{\sigma^2}\right)^{-1} = \frac{\sigma^2}{m},
+  \qquad \text{where} \qquad m = n_C + n_A,
+\]
+and
+\[
+  \mu_{\mathrm{post}} = (1-W)\mu_A + W\bar y_C, \qquad \text{where} \qquad
+  W = \frac{1/v_C^2}{1/\sigma_A^2 + 1/v_C^2} = \frac{n_C}{m},
+\]
+where $1 - W = n_A/m$ is the weight of the prior mean. With a flat prior, the posterior of the treatment mean is
+driven by the likelihood alone, $\theta_T \mid \bar y_T \sim N(\bar y_T, v_T^2)$.
+
+The two arms are independent, so the posterior of $\delta$ is normal,
+$\delta \mid \bar y_C, \bar y_T \sim N(\hat\delta, V_\delta)$, with
+\begin{align*}
+  \hat\delta &= \bar y_T - \mu_{\mathrm{post}} = \bar y_T - W\bar y_C - (1-W)\mu_A,\\
+  V_\delta &= v_T^2 + \sigma_{\mathrm{post}}^2 = \frac{\sigma^2}{n_T} + \frac{\sigma^2}{m}.
+\end{align*}
+Under the SC the trial is a success if
+\begin{equation}\label{eq:app_decision_rule}
+  P(\delta > 0 \mid \bar y_C, \bar y_T) = 1 - \Phi\left(\frac{0 - \hat\delta}{\sqrt{V_\delta}}\right) \ge p.
+\end{equation}
+Rewriting this inequality in terms of $\hat\delta$:
+\begin{align}
+  1 - \Phi\left(\frac{0 - \hat\delta}{\sqrt{V_\delta}}\right) \ge p
+  &\iff \Phi\left(\frac{\hat\delta}{\sqrt{V_\delta}}\right) \ge p \nonumber\\
+  &\iff \frac{\hat\delta}{\sqrt{V_\delta}} \ge \Phi^{-1}(p) = z_p \nonumber\\
+  &\iff \hat\delta \ge z_p\sqrt{V_\delta} = k. \label{eq:app_success}
+\end{align}
+The same steps applied to the second condition of the DC, with a general success threshold $\gamma$ in place of 0.5,
+$P(\delta > \DV \mid \bar y_C, \bar y_T) = \Phi\{(\hat\delta - \DV)/\sqrt{V_\delta}\} \ge \gamma$, give
+$\hat\delta \ge \DV + z_\gamma\sqrt{V_\delta}$, which is $\hat\delta \ge \DV$ for $\gamma = 0.5$, the value used in the main text. Both conditions are
+thresholds on $\hat\delta$, so the DC holds if and only if
+$\hat\delta \ge \max\{k, \DV + z_\gamma\sqrt{V_\delta}\}$.
+
+\paragraph{Conditional power and type I error rate}
+
+To evaluate the power and the type I error rate under repetitions of the trial, we derive the sampling distribution of
+$\hat\delta$.
+
+By linearity of expectation, with
+$\mathrm{E}[\bar y_C \mid \theta_C] = \theta_C$ and $\mathrm{E}[\bar y_T \mid \theta_C, \delta] = \theta_C + \delta$,
+\begin{align}
+  \mathrm{E}[\hat\delta \mid \theta_C, \delta]
+  &= \mathrm{E}[\bar y_T \mid \theta_C, \delta] - W\,\mathrm{E}[\bar y_C \mid \theta_C] - (1-W)\mu_A \nonumber\\
+  &= \theta_C + \delta - W\theta_C - (1-W)\mu_A \nonumber\\
+  &= \delta + (1-W)(\theta_C - \mu_A). \label{eq:app_expected_delta}
+\end{align}
+
+
+The arms are independent and $\mu_A$ is a constant, so
+\begin{align}
+  \mathrm{Var}(\hat\delta \mid \theta_C, \delta)
+  &= \mathrm{Var}(\bar y_T) + W^2\,\mathrm{Var}(\bar y_C) \nonumber\\
+  &= v_T^2 + W^2 v_C^2 \;=\; V_{\mathrm{samp}}. \label{eq:app_variance_delta}
+\end{align}
+The sampling distribution is therefore
+$\hat\delta \mid \theta_C, \delta \sim N\big(\delta + (1-W)(\theta_C - \mu_A),\, V_{\mathrm{samp}}\big)$.
+
+For a true control mean $\theta_C^*$ the conditional power is the probability that
+$\hat\delta$ exceeds $k$,
+\begin{equation}\label{eq:app_power}
+  \mathrm{Pow}(\theta_C^*, \delta) = P(\hat\delta \ge k \mid \theta_C^*, \delta)
+  = 1 - \Phi\left(\frac{k - \{\delta + (1-W)(\theta_C^* - \mu_A)\}}{\sqrt{V_{\mathrm{samp}}}}\right),
+\end{equation}
+and the conditional type I error rate is the case $\delta = 0$.
+
+\paragraph{avgPower and avgT1E}
+
+To obtain the avgPower we integrate the conditional power of Equation~\eqref{eq:app_power} over the design prior
+$\pi_D = N(\mu_D, \sigma_D^2)$,
+\begin{equation}\label{eq:app_integral}
+  \avgPow(\delta) = \int \mathrm{Pow}(\theta_C, \delta)\,\pi_D(\theta_C)\,d\theta_C .
+\end{equation}
+Instead of integrating the normal distribution function directly, we use that
+$\mathrm{Pow}(\theta_C, \delta) = P(\hat\delta \ge k \mid \theta_C, \delta)$. By the law of total probability, the
+integral is the probability that $\hat\delta \ge k$ when $\theta_C$ is drawn from $\pi_D$ and it therefore suffices
+to find the marginal distribution of $\hat\delta$ given $\delta$.
+
+By the law of total expectation,
+\begin{align}\label{eq:app_marg_mean}
+  \mathrm{E}[\hat\delta \mid \delta]
+  &= \mathrm{E}_{\theta_C}\big[\mathrm{E}[\hat\delta \mid \delta, \theta_C]\big] \notag \\
+  &= \mathrm{E}_{\theta_C}\big[\delta + (1-W)(\theta_C - \mu_A)\big] \notag \\
+  &= \delta + (1-W)(\mu_D - \mu_A).
+\end{align}
+By the law of total variance,
+\begin{align}
+  \mathrm{Var}(\hat\delta \mid \delta)
+  &= \mathrm{E}_{\theta_C}\big[V_{\mathrm{samp}}\big]
+   + \mathrm{Var}_{\theta_C}\big(\delta + (1-W)(\theta_C - \mu_A)\big) \nonumber\\
+  &= V_{\mathrm{samp}} + (1-W)^2\sigma_D^2 \nonumber\\
+  &= W^2 v_C^2 + v_T^2 + (1-W)^2\sigma_D^2 \;=\; \Vmarg. \label{eq:app_marg_var}
+\end{align}
+Thus we can write:
+\begin{equation}\label{eq:app_marg_dist}
+  \hat\delta \mid \delta \sim N\big(\delta + (1-W)(\mu_D - \mu_A),\, \Vmarg\big).
+\end{equation}
+
+By Equation~\eqref{eq:app_integral}, the avgPower is the probability that this distribution exceeds $k$,
+\begin{equation}\label{eq:app_avgpow}
+  \avgPow(\delta) = 1 - \Phi\left(\frac{k - \{(1-W)(\mu_D - \mu_A) + \delta\}}{\sqrt{\Vmarg}}\right),
+\end{equation}
+which is Equation~\eqref{eq:closed}, and setting $\delta = 0$ gives the avgT1E. For the DC
+$k$ is replaced by $\max\{k, \DV + z_\gamma\sqrt{V_\delta}\}$, which is $\max\{k, \DV\}$ for $\gamma = 0.5$.
+
+
+\paragraph{Properties}
+\begin{itemize}
+    \item At the center of the design prior, $\theta_C^* = \mu_D$, the arguments of $\Phi$ in Equation~\eqref{eq:app_power},
+$Z_{\mathrm{cond}}$, and in Equation~\eqref{eq:app_avgpow}, $Z_{\mathrm{marg}}$, have identical numerators. The
+denominators differ: by Equation~\eqref{eq:app_marg_var}, $\Vmarg = V_{\mathrm{samp}} + (1-W)^2\sigma_D^2 > V_{\mathrm{samp}}$
+whenever $W < 1$ and $\sigma_D^2 > 0$. Hence $|Z_{\mathrm{marg}}| < |Z_{\mathrm{cond}}|$ whenever the numerator is
+nonzero, and since $\Phi$ is increasing with $\Phi(0) = 0.5$, the average metric lies closer to $0.5$ than its
+conditional counterpart.
+
+\item Let $\mu_D = \mu_A$ and $\sigma_D^2 = \sigma_A^2 = \sigma^2/n_A$.
+The bias term vanishes, and in the marginal variance
+\begin{align*}
+  W^2 v_C^2 + (1-W)^2\sigma_A^2
+  &= \left(\frac{n_C}{m}\right)^2\frac{\sigma^2}{n_C} + \left(\frac{n_A}{m}\right)^2\frac{\sigma^2}{n_A}
+   = \frac{\sigma^2(n_C + n_A)}{m^2} = \frac{\sigma^2}{m} = \sigma_{\mathrm{post}}^2.
+\end{align*}
+Therefore $\Vmarg = \sigma_{\mathrm{post}}^2 + v_T^2 = V_\delta$. With $k = z_p\sqrt{V_\delta}$,
+\[
+  \avgPow(\delta) = 1 - \Phi\left(\frac{k - \delta}{\sqrt{V_\delta}}\right) = \Phi\left(\frac{\delta}{\sqrt{V_\delta}} - z_p\right),
+  \qquad \text{and} \qquad
+  \avgTIE = 1 - \Phi(z_p) = 1 - p.
+\]
+
+\item For $1 - W > 0$,
+$\Vmarg = W^2 v_C^2 + v_T^2 + (1-W)^2\sigma_D^2 \to \infty$ as $\sigma_D^2 \to \infty$. The argument of $\Phi$ in
+Equation~\eqref{eq:app_avgpow} then tends to $0$, so both average metrics converge to $\Phi(0) = 0.5$ for any
+analysis prior with $n_A > 0$.
+\end{itemize}
+
+\section{Results Under the Dual Criterion}\label{app:dc}
+
+This appendix repeats the sample sizes of Section~\ref{sec:crohn-robust} and the sensitivity analyses of Section~\ref{sec:crohn-drift} under the DC.
+
+\paragraph{Sample size under the DC} For the DC the success condition is $\hat\delta \ge \max\{k, \DV\}$, which makes its avgPower the smaller of the avgPower of the SC and the probability that $\hat\delta$ exceeds $\DV$. The first is Inequality~\eqref{eq:constraint}, and the second is the same inequality with $K^{\SC}$ replaced by $K^{\DV} = \sigma^2 z_{1-\beta}^2/(\delta - \DV)^2$, for $\delta > \DV$. The DC therefore reaches the target avgPower when the left side of Inequality~\eqref{eq:constraint} is at most $1/K^{\DC}$, with $K^{\DC} = \max(K^{\SC}, K^{\DV})$. \citet{roychoudhury_beyond_2018} note that in a very small trial the DC adds nothing: if the left side is at least $1/K^{\min}$, with $K^{\min} = \sigma^2 z_p^2/\DV^2$, every significant estimate already exceeds $\DV$ and the DC reduces to the SC.
+
+The DC needs many more patients than the SC, and its avgT1E is close to zero for every analysis prior, since the second condition rarely holds under the null.
+The best split of the MAP prior puts all patients on treatment at the totals 20, 40 and 60, and moves controls into the trial as the total grows (Tables~\ref{tab:sizesdc} and~\ref{tab:splitsdc}).
+
+<<sizes_table_dc, results = "asis">>=
+@
+
+<<splits_table_dc, results = "asis">>=
+@
+
+<<constrained_table_dc, results = "asis">>=
+@
+
+<<shifted_dc, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splitsdc}, under the DC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the MAP design prior is shifted by $s$ CDAI points. The lines are the analysis priors, the dashed line is the trial without borrowing, and the dark and light gray areas are the sweet spots of the MAP prior and of the robust MAP prior with $\\omega = 0.5$.">>=
+@
+
+<<switch_design_table_dc, results = "asis">>=
+@
+
+<<scaled_dc, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splitsdc}, under the DC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the standard deviations of the MAP design prior are multiplied by a factor $c$ and its means are unchanged. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
+@
+
+\section{Further Sensitivity Results}\label{app:sens}
+
+This appendix reports the exact values of Figure~\ref{fig:switched} and repeats the sensitivity analyses of Section~\ref{sec:crohn-drift} for the smallest trials of Table~\ref{tab:sizes}.
+
+<<switch_design_table, results = "asis">>=
+@
+
+<<switch_design_table_smallest, results = "asis">>=
+@
+
+<<shifted_smallest, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Smallest trials of Table~\\ref{tab:sizes} under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the MAP design prior is shifted by $s$ CDAI points. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
+@
+
+<<scaled_smallest, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Smallest trials of Table~\\ref{tab:sizes} under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the standard deviations of the MAP design prior are multiplied by a factor $c$ and its means are unchanged. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
+@
+
+\section{Example of the Sample Size Calculation in R}\label{app:pkg}
+
+The code below calculates the sample size for a made up example with three historical control arms, with the R package \texttt{avgPowerSSD}, available on Github.
+
+<<pkg_install, echo = TRUE, eval = FALSE>>=
+@
+
+<<pkg_load, include = FALSE>>=
+suppressMessages({library(RBesT); devtools::load_all("pkg", quiet = TRUE)})
+@
+
+<<pkg_example, echo = TRUE, comment = "", cache = TRUE, cache.extra = tools::md5sum(list.files("pkg/R", full.names = TRUE))>>=
+@

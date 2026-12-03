@@ -1,0 +1,21 @@
+Package: avgPowerSSD
+Title: Average Power and Sample Size Calculation for Trials Borrowing Historical Controls
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Saverio", "Fontana", , "saverio.fontana@uzh.ch", role = c("aut", "cre"))
+  )
+Description: Average power and average type I error rate of two arm trials that borrow
+    historical controls, averaged over a design prior on the control mean, for
+    robust meta-analytic-predictive priors, and the sample size
+    calculation for a target average power. Builds on the RBesT package.
+License: GPL (>= 3)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    checkmate,
+    RBesT (>= 1.12.1),
+    stats
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

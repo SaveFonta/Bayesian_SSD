@@ -1,0 +1,37 @@
+# Only these are tracked: analysis/, paper/, pkg/, the Makefile, the README and this file.
+# Everything else in the project folder (slides, reports, Literature, Thesis, scratch, notes) stays local.
+/*
+!/analysis/
+!/paper/
+!/pkg/
+!/Makefile
+!/README.md
+!/LICENSE
+!/.gitignore
+
+# LaTeX and knitr build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.toc
+*.synctex.gz
+paper/main.tex
+paper/figure/
+paper/cache/
+paper/*-concordance.tex
+
+*.pdf
+
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+*.bak*
