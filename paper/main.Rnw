@@ -50,7 +50,7 @@ knitr::opts_knit$set(root.dir = normalizePath(".."))
 \maketitle
 
 \begin{abstract}
-Bayesian clinical trials can borrow historical control data through an informative prior in order to randomize fewer patients to the control group. When such a trial is planned, its type I error rate and power depend on the unknown true control mean, and averaging them over a design prior gives a single average type I error rate and average power. A target average power can then be used to calculate the sample size. To our knowledge, this has been done only by simulation, which is slow and hides how the design choices influence the sample size. Here we obtain closed forms of the average type I error rate and average power for normal and power priors, and from them sample size formulas. We consider a single criterion, a high posterior probability of a benefit, and a dual criterion, which also requires a clinically relevant effect. For robust meta-analytic-predictive priors we integrate numerically and provide R functions for the best allocation of a given total, the smallest trial and the smallest arm. We illustrate the methods in a Crohn's disease trial and additionally study how the planned trials behave when the design prior differs from the analysis prior.
+Bayesian clinical trials can borrow historical control data through an informative prior in order to randomize fewer patients to the control group. When such a trial is planned, its type I error rate and power depend on the unknown true control mean, and averaging them over a design prior results in an average type I error rate and an average power. A target average power can then be used to calculate the sample size. To our knowledge, this has been done only by simulation, which is slow and hides how the design choices influence the sample size. Here we obtain closed forms of the average type I error rate and average power for normal and power priors, and from them sample size formulas. We consider a single criterion, a high posterior probability of a benefit, and a dual criterion, which also requires a clinically relevant effect. For robust meta-analytic-predictive priors we integrate numerically and provide R functions for the best allocation of a given total, the smallest trial and the smallest arm. We illustrate the methods in a Crohn's disease trial and additionally study how the planned trials behave when the design prior differs from the analysis prior.
 \end{abstract}
 
 
@@ -68,15 +68,14 @@ In the context of phase II trials, there is also pressure to identify ineffectiv
 since the success rate is low, between 25\% and 34\%, mainly for lack of clinical
 efficacy \citep{arrowsmith2011trial}.
 \end{comment}
-One way to address these issues is to borrow relevant data on the control arm from earlier studies through an informative prior, which reduces the number of concurrent controls. The control arm is also the most common target of borrowing in phase II trials \citep{weru2026uptake}.
+One way to address these issues is to borrow data from earlier studies through an informative prior, and the control arm has been found to be the most common target of borrowing in phase II trials \citep{weru2026uptake}.
 Regulatory bodies are increasingly supportive of Bayesian methods, as evidenced by recent guidance on their use in clinical trials \citep{fda_bayesian_2026}.
 
 Borrowing is not without risk, because of possible prior-data conflict \citep{viele_use_2014}, the disagreement between the historical and the current data, and it could be necessary to downweight the borrowed information.
-The informative prior can do so with a fixed discount, such as the fixed power prior \citep{ibrahim_power_2000}, the most commonly used approach in phase II trials that borrow external data \citep{weru2026uptake}, which borrows the same amount whatever the data show.
-It can also borrow dynamically, less under prior-data conflict, as in the empirical Bayes power prior \citep{gravestock2017adaptive}, commensurate priors \citep{hobbs_2011} and the
+The informative prior can do so with a fixed discount, such as the fixed power prior \citep{ibrahim_power_2000}, which borrows the same amount whatever the data show, but it can also borrow dynamically, less under prior-data conflict, as in the empirical Bayes power prior \citep{gravestock2017adaptive}, commensurate priors \citep{hobbs_2011} and the
 meta-analytic-predictive (MAP) prior \citep{neuenschwander2010summarizing} and its robust version \citep{schmidli_robust_2014}.
 At the extreme, the control arm can be replaced by historical controls altogether, which is attractive in rare and life-threatening diseases,
-where randomizing patients to a control is difficult or unethical \citep{mishra2022external}, and regulators have accepted such designs, often conditionally on confirmatory evidence \citep{goring_characteristics_2019}. How many patients the trial needs then depends on how much the historical controls are worth.
+where randomizing patients to a control is difficult or unethical \citep{mishra2022external}, and regulators have accepted such designs, often conditionally on confirmatory evidence \citep{goring_characteristics_2019}. How many patients the trial needs to be planned for then depends on how much the historical controls are worth.
 
 Many Bayesian methods exist to calculate the sample size of trials that borrow historical controls, but
 there is still a clear need to translate them into practice \citep{marks2026systematic}, and they differ in how they treat the uncertainty about the true control mean.
@@ -86,7 +85,7 @@ control arm by the prior effective sample size (ESS), the number of patients the
 \citet{whitehead2008bayesian} determine the sample size so that, whatever data are observed, the final posterior either shows a benefit or rules out a clinically relevant one.
 Other methods rely on the distinction between the analysis prior, which gives the posterior and the decision, and the design prior, the assumed distribution of the true parameter, here the control mean \citep{ohagan_bayesian_2001}. \citet{chen2011bayesian} determine the sample size of non-inferiority trials by simulation, with the design prior on the control mean fixed at a single value, and \citet{yuan2022bayesian} do the same for superiority trials, borrowing with power and robust mixture priors.
 \citet{de2007using} instead uses the historical data only in the design prior and not in the analysis, and chooses the sample size so that the expected posterior variance or credible interval length falls below a target.
-Averaging the power at a fixed treatment effect over the design prior gives the average power (avgPower). \citet{walley2015advantages} and \citet{calderazzo2026principled} use it to assess the performance of a design, and, to our knowledge, \citet{qi2023sample} are the only ones to use it to determine the sample size, averaging over a MAP prior of the control mean by Monte Carlo simulation.
+Averaging the power at a fixed treatment effect over the design prior on the control gives the average power (avgPower). \citet{walley2015advantages} and \citet{calderazzo2026principled} use it to assess the performance of a design, and, to our knowledge, \citet{qi2023sample} are the only ones to use it to determine the sample size, averaging over a MAP prior of the control mean by Monte Carlo simulation.
 
 Averaging over the design prior accounts for the fact that the type I error rate and the power depend on the true control mean \citep{kopp2024simulating}, and strict control of the type I error rate at every value rules out power gains \citep{kopp-schneider_power_2020}.
 \citet{best_beyond_2025} propose to control the average type I error rate (avgT1E) instead of the rate at every value, and show that it is exactly the nominal level for a normal analysis prior when the design prior equals the analysis prior, and approximately equal to it for normal mixture priors.
@@ -112,7 +111,7 @@ Section~\ref{sec:closed} computes them in closed form for normal priors, includi
 and Section~\ref{sec:robust} introduces the robust MAP prior and treats it by numerical integration, with functions for the sample size calculation.
 Finally, Section~\ref{sec:applications} illustrates the methods on a Crohn's disease trial, including a sensitivity analysis on the design prior, and Section~\ref{sec:discussion}
 concludes with a discussion of the results.
-Appendix~\ref{app:closed} proves the closed form of the avgPower, Appendix~\ref{app:dc} gives the sample size and the results of Sections~\ref{sec:crohn-robust} and~\ref{sec:crohn-drift} under the dual criterion, Appendix~\ref{app:sens} reports further sensitivity results, and Appendix~\ref{app:pkg} gives an example of the sample size calculation in R.
+Appendix~\ref{app:closed} obtains the closed form of the avgPower and the sample size formulas, Appendix~\ref{app:dc} gives additional results under the dual criterion, Appendix~\ref{app:sens} reports further sensitivity results, and Appendix~\ref{app:pkg} gives an example of the sample size calculation in R.
 
 
 
@@ -121,12 +120,11 @@ Appendix~\ref{app:closed} proves the closed form of the avgPower, Appendix~\ref{
 \section{Framework}\label{sec:setting}
 % ============================================================================
 \subsection{Notation and decision rules}\label{sec:model}
-We consider a two arm randomized trial with a continuous endpoint. Let $\theta_C$ and $\theta_T$ be the true means of the control and treatment arms, and let $\bar y_C$ and $\bar y_T$ be the sample means of $n_C$ and $n_T$ concurrent patients, with total sample size $n = n_C + n_T$. Outcomes are normal with common standard deviation $\sigma$, so that $\bar y_C \mid \theta_C \sim N(\theta_C, \sigma^2/n_C)$ and $\bar y_T \mid \theta_T \sim N(\theta_T, \sigma^2/n_T)$, independently.
-We consider the standard deviation as known, as is common at the design stage, where it is taken from the literature or from historical studies.
+We consider a two arm randomized trial with a continuous endpoint. Let $\theta_C$ and $\theta_T$ be the true means of the control and treatment arms, and let $\bar y_C$ and $\bar y_T$ be the sample means of the $n_C$ concurrent controls and the $n_T$ treated patients, with total sample size $n = n_C + n_T$. We call the pair $(n_T, n_C)$ the allocation of the patients to the two arms. Outcomes are normal with common standard deviation $\sigma$, so that $\bar y_C \mid \theta_C \sim N(\theta_C, \sigma^2/n_C)$ and $\bar y_T \mid \theta_T \sim N(\theta_T, \sigma^2/n_T)$, independently.
+We consider the standard deviation as known, as is common at the design stage, where it is taken from the literature or from historical studies \citep{best_beyond_2025}.
 
-We assume higher values of the endpoint are better, and we define the treatment effect as $\delta = \theta_T - \theta_C$, so that $\delta > 0$ is considered beneficial.
 
-The trial tests $H_0\colon \delta \le \NV$ against $H_1\colon \delta > \NV$ for a null value $\NV$. For ease of notation and without loss of generality, we take $\NV = 0$: subtracting $\NV$ from every treatment outcome replaces $\delta$ by $\delta - \NV$, so for any other null value all results hold with the planned effect $\delta$ replaced by $\delta - \NV$.
+We define the treatment effect as $\delta = \theta_T - \theta_C$, so that $\delta > 0$ is considered beneficial. The trial tests $H_0\colon \delta \le \NV$ against $H_1\colon \delta > \NV$ for a null value $\NV$. For ease of notation and without loss of generality, we take $\NV = 0$: subtracting $\NV$ from every treatment outcome replaces $\delta$ by $\delta - \NV$, so for any other null value all results hold with the planned effect $\delta$ replaced by $\delta - \NV$.
 
 The analysis prior $\pi_A$ on the control mean is obtained from historical control arms, and the treatment arm has a flat analysis prior, so it borrows nothing.
 We consider the trial a success if the posterior probability given the observed means satisfies \[
@@ -143,13 +141,13 @@ the posterior median of $\delta$ must exceed $\DV$.
 \label{sec:priors}
 
 Let $P(\text{success} \mid \theta_C, \theta_T)$ be the probability that the trial is a success under the decision rule of Section~\ref{sec:model}, whose posterior probabilities are computed with the analysis prior $\pi_A$ on the control mean, for given true means.
-Fixing the treatment effect at $\delta$, so that $\theta_T = \theta_C + \delta$, gives the conditional type I error rate at $\delta = 0$ and the conditional power at $\delta > 0$, both depending on $\theta_C$, that is, on the drift, the difference between the true control mean and the historical one \citep{viele_use_2014}.
+Fixing the treatment effect at $\delta$, so that $\theta_T = \theta_C + \delta$, gives the conditional type I error rate at $\delta = 0$ and the conditional power at $\delta > 0$, both depending on $\theta_C$.
 
 Instead of controlling the type I error rate at every value of the control mean, we average it and the power over a design prior $\pi_D$, the assumed distribution of the true parameter, which is distinct from the analysis prior \citep{ohagan_bayesian_2001, de2007using, chen2011bayesian, yuan2022bayesian} and used only at the planning stage.
 Varying the design prior allows us to evaluate a trial under different assumptions about the true parameter value we consider plausible \citep{grieve2016idle} in a
 \textit{`what if'} spirit \citep{wang2002simulation}. When $\pi_D = \pi_A$, we say that the two priors are aligned.
 
-We place the design prior on the control mean $\theta_C$, where the historical information is, and define the average power at $\delta$ (avgPower) and the average type I error rate (avgT1E) \citep{best_beyond_2025}, together the average metrics, as
+We place the design prior on the control mean $\theta_C$, where the historical information is, and define the average power at $\delta$ (avgPower) and the average type I error rate (avgT1E) \citep{best_beyond_2025} as
 \begin{equation} \label{eq:avgpow}
   \avgPow(\delta) = \int P(\text{success} \mid \theta_C, \theta_T = \theta_C + \delta)\, \pi_D(\theta_C)\, d\theta_C,
   \qquad \text{and} \qquad \avgTIE = \avgPow(0).
@@ -158,7 +156,7 @@ We place the design prior on the control mean $\theta_C$, where the historical i
 Once the sample sizes and the priors are fixed, the control mean is integrated out and the avgPower depends only on the true effect $\delta$. If $\pi_D$ is taken to be a Dirac point mass at a value $\theta_C^*$,
 both metrics reduce to the conditional type I error rate and power, which vary pointwise with $\theta_C^*$.
 
-We determine the sample size by requiring $\avgPow(\delta) \ge 1 - \beta$, with $1 - \beta$ the target avgPower, at the planned effect $\delta$. For a normal prior this has a closed form (Section~\ref{sec:closed}), and for mixtures such as the robust MAP prior we use numerical integration and functions that search over both arms (Section~\ref{sec:robust}).
+We determine the sample size by requiring $\avgPow(\delta) \ge 1 - \beta$, with $1 - \beta$ the target avgPower, at the planned effect $\delta$. For a normal prior this has a closed form (Section~\ref{sec:closed}), and for mixtures such as the robust MAP prior we use numerical integration (Section~\ref{sec:robust}).
 
 
 
@@ -189,7 +187,7 @@ Thus, the SC and the DC hold if and only if
   \qquad \text{and} \qquad
   \text{DC:}\quad \hat\delta \ge \max\{k,\, \DV\}.
 \]
-A threshold other than 0.5 for the second condition is treated in Appendix~\ref{app:closed}.
+All the derivations of this section are in Appendix~\ref{app:closed_1}, including the case of using a success threshold other than 0.5 for the second condition of the DC.
 
 
 \subsection{Average metrics in closed form}\label{sec:normal-oc}
@@ -202,10 +200,9 @@ $\Vmarg = W^2\sigma^2/n_C + \sigma^2/n_T + (1-W)^2\sigma_D^2$. The avgPower is t
 \begin{equation}\label{eq:closed}
   \avgPow(\delta) = 1 - \Phi\!\left(\frac{k - \{(1-W)(\mu_D - \mu_A) + \delta\}}{\sqrt{\Vmarg}}\right),
 \end{equation}
-and the avgT1E is the case $\delta = 0$. The detailed derivation for the DC, where $k$ is replaced by $\max\{k, \DV\}$, is in Appendix~\ref{app:closed}. With a mixture design prior $\sum_j w_j N(\mu_j, \sigma_j^2)$ and a normal analysis prior, the avgPower is the weighted sum $\sum_j w_j \avgPow_j(\delta)$, where $\avgPow_j(\delta)$ is Equation~\eqref{eq:closed} with $\mu_D = \mu_j$ and $\sigma_D^2 = \sigma_j^2$.
+and the avgT1E is the case $\delta = 0$. With a mixture design prior $\sum_j w_j N(\mu_j, \sigma_j^2)$ and a normal analysis prior, the avgPower is the weighted sum $\sum_j w_j \avgPow_j(\delta)$, where $\avgPow_j(\delta)$ is Equation~\eqref{eq:closed} with $\mu_D = \mu_j$ and $\sigma_D^2 = \sigma_j^2$.
 
-The term $(1-W)(\mu_D - \mu_A)$ in Equation~\eqref{eq:closed} is the bias that the analysis prior introduces under drift, when the design prior is centered at a value $\mu_D$
-different from the prior mean $\mu_A$, and it shifts the argument of $\Phi$. Unlike the conditional metrics obtained with a Dirac point mass at $\mu_D$, $\Vmarg$ includes the spread of the design prior $(1-W)^2\sigma_D^2$, so the average metrics are closer to 0.5. When the design prior becomes completely vague ($\sigma_D^2 \to \infty$), $\Vmarg$ diverges for any analysis prior with $n_A > 0$, so both the avgPower and the avgT1E converge to $\Phi(0) = 0.5$, consistently with \citet{best_beyond_2025}, who find avgT1E values close to 0.5 under a very vague design prior.
+The term $(1-W)(\mu_D - \mu_A)$ in Equation~\eqref{eq:closed} is the bias that the analysis prior introduces under drift, the difference between the true control mean and the historical one \citep{viele_use_2014}. Here the drift is the distance $\mu_D - \mu_A$ between the center of the design prior and the prior mean, and it shifts the argument of $\Phi$. Unlike the conditional metrics obtained with a Dirac point mass at $\mu_D$, $\Vmarg$ includes the spread of the design prior $(1-W)^2\sigma_D^2$, so the average metrics are closer to 0.5. When the design prior becomes completely vague ($\sigma_D^2 \to \infty$), $\Vmarg$ diverges for any analysis prior with $n_A > 0$, so both the avgPower and the avgT1E converge to $\Phi(0) = 0.5$, consistently with \citet{best_beyond_2025}, who find avgT1E values close to 0.5 under a very vague design prior.
 
 
 When the priors are aligned, we have $\Vmarg = V_\delta$ and, for the
@@ -231,7 +228,7 @@ be used throughout \citep{best_beyond_2025}. A design prior that differs from th
   \frac{1}{n_T} + \frac{1}{m} \le \frac{1}{K^{\SC}}, \qquad \text{where} \qquad
   K^{\SC} = \frac{\sigma^2(z_p + z_{1-\beta})^2}{\delta^2}.
 \end{equation}
-For the DC the same inequality holds with $K^{\SC}$ replaced by $K^{\DC}$, a constant defined together with its derivation in Appendix~\ref{app:dc}.
+For the DC the same inequality holds with $K^{\SC}$ replaced by $K^{\DC}$, a constant defined together with its derivation in Appendix~\ref{app:dc_normal}.
 
 Under aligned priors, each of the $n_A$ patients the analysis prior is worth counts exactly as a concurrent
 control for the avgPower, since $n_C$ and $n_A$ enter Inequality~\eqref{eq:constraint} only through $m$. This equivalence was known for the posterior of
@@ -239,8 +236,7 @@ control for the avgPower, since $n_C$ and $n_A$ enter Inequality~\eqref{eq:const
 $\delta$, whose variance is that of $m$ observations, and it is the basis of the prior effective sample size and of its
 use in calculating the sample size of trials \citep{viele_use_2014, gsponer_practical_2014, walley2015advantages}, but it was
 \end{comment}
-$\delta$, whose variance is that of $m$ observations, but it was
-not known for the avgPower, which is a property of the trial over repetitions.
+$\delta$, whose variance is that of $m$ observations, but not for the avgPower, which is a property of the trial over repetitions.
 
 Because of this equivalence, Inequality~\eqref{eq:constraint} is the classical sample size equation of a two sample
 $z$ test with $m$ in place of $n_C$ and $n_A$ of the $m$ control patients coming from the prior.
@@ -254,6 +250,7 @@ which decreases towards $K^{\SC}$ as $n_A \to \infty$, since even with unlimited
 \begin{comment}
    K + \frac{K^2}{n_A - K}
 \end{comment}
+
 \citet{whitehead2008bayesian} reach the same Inequality~\eqref{eq:constraint} from a different criterion: they require
 the final posterior to be conclusive for any data, that is, whatever the observed
 means $\bar y_C$ and $\bar y_T$ are, either
@@ -284,13 +281,16 @@ The meta-analytic-predictive (MAP) prior is the posterior predictive distributio
 
 The MAP prior is evaluated by MCMC and approximated by a mixture of $J$ normal components, $\sum_{j=1}^{J} w_j N(\mu_j, \sigma_j^2)$, fitted by the EM algorithm \citep{weber_applying_2021}. The mixture is conjugate to the normal likelihood, so the posterior is again a normal mixture. In what follows, we refer to this mixture approximation as the MAP prior.
 
-The MAP prior may react slowly when the historical and current data disagree, and is therefore augmented with a weakly informative component, which gives the robust MAP prior \citep{schmidli_robust_2014},
+The MAP prior may react slowly when the historical and current data disagree, therefore it can be augmented with a weakly informative component, which gives the robust MAP prior \citep{schmidli_robust_2014},
 \[
   \pi_{\mathrm{Robust}}(\theta_C) = (1 - \omega)\, \pi_{\mathrm{MAP}}(\theta_C) + \omega\, N(\theta_C; \mu_R, \sigma_R^2),
 \]
 where $\omega \in [0, 1]$ is the prior probability that the new trial is not exchangeable with the historical controls, and $\mu_R$ and $\sigma_R^2$ are the location and variance of the robust component. The borrowing is dynamic because the weights are updated by the data: under prior-data conflict the robust component explains the data better, so its posterior weight exceeds $\omega$ and the historical component is downweighted. Following \citet{schmidli_robust_2014}, we set the robust component to a unit information prior, a normal with variance $\sigma_R^2 = \sigma^2$ and $\mu_R$ equal to the mean of the MAP prior.
 
-The specification of $\omega$, $\mu_R$ and $\sigma_R^2$ is not trivial. A wider robust component reduces the bias under large drift, but a very dispersed one explains the data poorly even under conflict and therefore receives a low posterior weight (Lindley's paradox) \citep{ratta2026interplay}. A heavier tailed robust component or a data dependent location can also cap the type I error rate under severe drift \citep{weru_information_2026}, but the first leaves the normal family and the second makes the prior depend on the observed control mean, so both are outside our scope.
+The specification of $\omega$, $\mu_R$ and $\sigma_R^2$ is not trivial. A wider robust component reduces the bias under large drift, but a very dispersed one explains the data poorly even under conflict and therefore receives a low posterior weight (Lindley's paradox) \citep{ratta2026interplay}.
+\begin{comment}
+  A heavier tailed robust component or a data dependent location can also cap the type I error rate under severe drift \citep{weru_information_2026}, but the first leaves the normal family and the second makes the prior depend on the observed control mean, so both are outside our scope.
+\end{comment}
 
 \subsection{Average metrics by numerical integration}\label{sec:robust-oc}
 For a mixture analysis prior there is no closed form for the average metrics, because the posterior
@@ -301,21 +301,18 @@ has no Monte Carlo error.
 
 \subsection{Sample size calculation}\label{sec:robust-size}
 In the robust MAP case, aligned priors are not the right choice for sample size determination: the robust component is a device
-to discount the historical controls when they conflict with the new data, and not a belief about the control mean. We therefore use the MAP prior as design prior, whichever analysis prior is used.
+to discount the historical controls when they conflict with the new data, and not a belief about the control mean. We therefore use the MAP prior as design prior, whichever analysis prior is used. As in the normal case, we look for the smallest total sample size $n = n_T + n_C$ with
+$\avgPow(\delta) \ge 1 - \beta$ at the planned effect $\delta$.
 
-As in the normal case, we look for the smallest total sample size $n = n_T + n_C$ with
-$\avgPow(\delta) \ge 1 - \beta$ at the planned effect $\delta$. The closed forms of the normal case are not available, so the sample size is found numerically.
-
-\paragraph{Sample size functions}\label{sec:algorithms}
-The sample size calculation is implemented in the R package \texttt{avgPowerSSD}, which is built on \texttt{RBesT}. It relies on two properties of the avgPower that hold in the normal case by Inequality~\eqref{eq:constraint}, and that we checked numerically for the robust MAP priors: it increases with each arm when the other is fixed, and it has a single maximum in $n_T$ for a fixed total $n$. The function \texttt{ssize\_split2S()} returns the best split of a given total $n$, the pair $(n_T, n_C)$ with $n_T + n_C = n$ and the highest avgPower. The function \texttt{ssize\_total2S()} returns the smallest total $n$ whose best split reaches $\avgPow(\delta) \ge 1 - \beta$. The function \texttt{ssize\_arm2S()} returns the smallest size of one arm that reaches the target for a given size of the other arm. The sample sizes are decimal, and are rounded up in practice.
+The sample size calculation is implemented in the R package \texttt{avgPowerSSD}, which is built on \texttt{RBesT}. It relies on two properties of the avgPower that hold in the normal case by Inequality~\eqref{eq:constraint}, and that we checked numerically for the robust MAP priors: it increases with each arm when the other is fixed, and it has a single maximum in $n_T$ for a fixed total $n$. The function \texttt{ssize\_total2S()} returns the smallest total $n$ whose best allocation reaches the target. The function \texttt{ssize\_alloc2S()} returns the allocation with the highest avgPower for a given total $n$. The function \texttt{ssize\_arm2S()} returns the smallest size of one arm that reaches the target for a given size of the other arm. The sample sizes are decimal, and are rounded up in practice.
 
 
 
 
 \subsection{Sample size from the prior ESS}\label{sec:ess}
-A common approach is to reduce the control arm by the prior effective sample size (ESS), which puts the information of a prior on the scale of the trial, as a number of virtual patients \citep{neuenschwander2020predictively}. For a normal prior the ESS is exact, while for a mixture such as the robust MAP prior there is no consensus on how to define the ESS, which is not unique and not the weighted average of the ESS of its components. The expected local information ratio (ELIR) is predictively consistent \citep{neuenschwander2020predictively}, the moment method is conservative and the method of \citet{morita2008determining} is liberal \citep{weber_applying_2021}. All of them depend on the prior alone and not on the data of the new trial, whereas the effective current sample size (ECSS) \citep{wiesenfarth2020quantification} also depends on the true control mean and on the sample size that we want to calculate, so we leave it out of the comparison.
+A common approach is to reduce the control arm by the prior effective sample size (ESS), which puts the information of a prior on the scale of the trial, as a number of virtual patients \citep{neuenschwander2020predictively}. For a normal prior the ESS is exact, while for a mixture such as the robust MAP prior there is no consensus on how to define the ESS, which is not unique and not the weighted average of the ESS of its components. The expected local information ratio (ELIR) is predictively consistent \citep{neuenschwander2020predictively}, the moment method is conservative and the method of \citet{morita2008determining} is liberal \citep{weber_applying_2021}. All of them depend on the prior alone and not on the data of the new trial, whereas the effective current sample size (ECSS) \citep{wiesenfarth2020quantification} also depends on the true control mean and on the sample size that we want to calculate, so it cannot be used directly for this purpose.
 
-None of these definitions was designed to reach a target power, so we use the ESS of each method as $n_A$ in the closed form of Section~\ref{sec:samplesize} and compute the avgPower of the resulting trial by numerical integration, to see how far it is from the target.
+We therefore use the ESS from the moment, ELIR and Morita methods as $n_A$ to obtain the smallest trial of Section~\ref{sec:samplesize}, and compute the avgPower of that trial by numerical integration, to see how far it is from the target.
 
 % ============================================================================
 \section{Application}\label{sec:applications}
@@ -324,9 +321,7 @@ None of these definitions was designed to reach a target power, so we use the ES
 
 We apply the methods to a proof of concept trial of secukinumab against placebo in Crohn's disease \citep{hueber2012secukinumab}.
 The primary endpoint is the change from baseline to week 6 in the Crohn's Disease Activity Index (CDAI), where lower scores mean clinical
-improvement. We analyze the reduction in CDAI, so that $\delta = \theta_T
-- \theta_C$ is positive
-when the treatment works.
+improvement. To follow the convention of considering higher values of the endpoint beneficial, we analyze the reduction in CDAI, that is, minus the change from baseline, so that $\delta = \theta_T - \theta_C$ is positive when the treatment works.
 The standard deviation of the endpoint, estimated from previous studies, is $\sigma = 88$ and the MAP prior is obtained from 671
 patients in the placebo arms of six earlier Crohn's disease trials.
 The hyperpriors are a unit information prior $N(0, \sigma^2)$ on the population mean and a half normal prior with scale $\sigma/2 = 44$ on the between study
@@ -334,7 +329,7 @@ standard deviation $\tau$ \citep{best_beyond_2025}, a common family for the hete
 The trial is a success under the SC when $P(\delta > 0 \mid \bar y_C, \bar y_T) \ge 0.95$, and under the DC when in addition $P(\delta > 50 \mid \bar y_C, \bar y_T) \ge 0.5$.
 We plan the trial for a target avgPower of 80\% at the effect $\delta = 60$.
 
-\subsection{Normal prior}\label{sec:crohn-normal}
+\subsection{Normal priors}\label{sec:crohn-normal}
 
 <<crohn_closed, include = FALSE >>=
 @
@@ -342,22 +337,18 @@ We plan the trial for a target avgPower of 80\% at the effect $\delta = 60$.
 
 
 
-The closed form needs a single normal prior, so the MAP prior obtained from the historical studies is approximated by the normal with about its mean and variance, 49.8 and $19.3^2$, which we round to $N(50, \sigma^2/20)$,
-with prior ESS $n_A = 20$ control patients, and is used as both analysis and design prior.
+The closed form needs a single normal prior, so the MAP prior obtained from the historical studies is approximated by the normal with about its mean and variance, 49.8 and $19.3^2$, which we round to $N(50, \sigma^2/20)$.
+This prior, with ESS $n_A = 20$ control patients, is used as both analysis and design prior.
 
 
-Table~\ref{tab:normal} gives, under each criterion, the constant $K$ of Inequality~\eqref{eq:constraint}, the smallest trial reaching
-the target avgPower, and the width $2z_{0.975}\sqrt{V_\delta}$ of the 95\% credible interval for $\delta$ from the posterior of
-Section~\ref{sec:closed}. Without borrowing the smallest trial has $\Sexpr{fmt(sc$no_borrowing)}$ patients under the SC and
-$\Sexpr{fmt(dc$no_borrowing)}$ under the DC, so borrowing saves $n_A = 20$ controls under both criteria, and the width is the same with
-and without borrowing, since $V_\delta$ depends on $n_C$ and $n_A$ only through $m$.
+Table~\ref{tab:normal} gives, under each criterion, the constant $K$ of Inequality~\eqref{eq:constraint} and the smallest trial reaching
+the target avgPower. Without borrowing the smallest trial has $\Sexpr{fmt(sc$no_borrowing)}$ patients under the SC and
+$\Sexpr{fmt(dc$no_borrowing)}$ under the DC, so borrowing saves exactly $n_A = 20$ controls under both criteria.
 
 <<normal_table, results = "asis", position = "H">>=
 @
-Figure~\ref{fig:nstar} shows the smallest trial against the prior ESS $n_A$ for each criterion. Up to $n_A = 2K^{\SC}$ for the SC and
-$n_A = 2K^{\DC}$ for the DC (vertical dotted lines) it is a straight line, since each additional patient the prior is worth replaces exactly one concurrent control.
-Beyond this point the control arm is empty and the curve flattens towards $K^{\SC}$ ($K^{\DC}$ for the DC),
-the number of treated patients required with unlimited control information (horizontal dashed lines).
+Figure~\ref{fig:nstar} shows the smallest trial against the prior ESS $n_A$ for each criterion. Up to $n_A = 2K^{\SC}$ ($2K^{\DC}$ for the DC), marked by the vertical dotted line, the smallest trial decreases linearly, since each additional patient the prior is worth replaces exactly one concurrent control.
+Beyond this point, the control arm is empty and the smallest trial flattens towards the number of treated patients required with unlimited control information, $K^{\SC}$ ($K^{\DC}$ for the DC), marked by the horizontal dashed line.
 
 <<nstar, fig.width = 7, fig.height = 3, out.width = "\\textwidth", fig.pos = "ht", fig.cap = "Smallest trial $n^*$ that reaches an avgPower of 80\\% at $\\delta = 60$, against the prior ESS $n_A$, with the normal prior $N(50, \\sigma^2/n_A)$ as analysis and design prior, under the SC (left) and the DC (right). The vertical dotted line is $2K^{\\SC}$ ($2K^{\\DC}$), beyond which the control arm is empty, the horizontal dashed line is $K^{\\SC}$ ($K^{\\DC}$), the number of treated patients needed with unlimited control information, and the dot is the smallest trial for $n_A = 20$.">>=
 @
@@ -365,23 +356,22 @@ the number of treated patients required with unlimited control information (hori
 \subsection{Robust MAP priors}\label{sec:crohn-robust}
 The MAP prior based on the historical studies is the mixture $0.51\,N(51.7, 18.3^2) + 0.39\,N(47.0, 7.3^2) + 0.10\,N(50.8, 42.2^2)$,
 which we use as design prior throughout.
-The analysis prior is this mixture or its robust version, which adds the component $N(50, 88^2)$, worth one patient and centered at the rounded mean of the MAP prior, with $\omega \in \{0.2, 0.35, 0.5\}$ (Figure~\ref{fig:priors}).
-All results in this subsection are for the SC, and the same results under the DC are in Appendix~\ref{app:dc}.
+The analysis prior is this mixture or its robust version, which adds a unit information component $N(50, 88^2)$ with weight $\omega \in \{0.2, 0.35, 0.5\}$ (Figure~\ref{fig:priors}).
+All results in this subsection are for the SC, and the same results under the DC are in Appendix~\ref{app:dc_MAP}.
 
 Table~\ref{tab:sizes} gives the smallest trial that reaches an avgPower of 80\% at $\delta = 60$, from \texttt{ssize\_total2S()}.
 Borrowing with the MAP prior is optimistic, since it assumes no drift, and it leads to a single arm trial against the
 historical control, as for a strongly informative normal prior. Its avgT1E is $0.05$, the nominal level, as \citet{best_beyond_2025} empirically show for aligned priors.
 The robust priors, instead, require a non-empty control arm and a larger trial as $\omega$ grows, and their avgT1E is below $0.05$.
 
-The last column gives the precision of the planned trials, as the average width of the 95\% credible interval for $\delta$. For a mixture prior the width depends on the observed control mean $\bar y_C$, so it is averaged over the design prior as the avgPower in Equation~\eqref{eq:avgpow}. All widths are similar, so a trial sized on avgPower has about the same precision whatever the analysis prior, which changes mainly the number of patients it needs.
 
 <<priors, fig.width = 6.5, fig.height = 3.6, fig.pos = "ht", fig.cap = "Analysis priors on the reduction in CDAI: the normal approximation of the MAP prior used in Section~\\ref{sec:crohn-normal}, the MAP prior, a mixture of three normal distributions, and the robust MAP priors with weights 0.2, 0.35 and 0.5. All priors have a mean of about 50, but their modes differ: 47.4 for the MAP and robust MAP priors and 50 for the normal approximation.">>=
 @
 
-Table~\ref{tab:splits} compares the allocations at fixed totals $n_T + n_C = n \in \{20, 40, 60\}$, using the best split from \texttt{ssize\_split2S()}, while
-Table~\ref{tab:constrained} shows the smallest trial, from \texttt{ssize\_arm2S()}, when only a limited number of
+Table~\ref{tab:splits} compares the best allocations at fixed totals $n_T + n_C = n \in \{20, 40, 60\}$, from \texttt{ssize\_alloc2S()}, while
+Table~\ref{tab:constrained} shows the smallest trial, from \texttt{ssize\_arm2S()}, when only a fixed number of
 controls $n_C \in \{0, 5, 10, 15, 20\}$ is available, written as treated plus controls.
-At a fixed total, the avgPower decreases with $\omega$ but stays above that without borrowing, with a gain that shrinks as the total grows, and the best split puts more patients on treatment the more the prior is worth.
+At a fixed total, the avgPower decreases with $\omega$ but stays above that without borrowing, with a gain that shrinks as the total grows, and the best allocation puts more patients on treatment the more the prior is worth.
 As before, only the MAP prior can run without controls, whereas the robust priors require a minimum number, which increases with $\omega$.
 
 <<sizes_table, results = "asis">>=
@@ -393,22 +383,22 @@ As before, only the MAP prior can run without controls, whereas the robust prior
 <<constrained_table, results = "asis">>=
 @
 
-Table~\ref{tab:ess} reports the ESS of the moment, ELIR and Morita methods and the avgPower of the resulting trial under the MAP design prior, for a target of 80\%. Reducing the control arm by the prior ESS either gives a larger trial than needed or misses the target: the moment method gives an avgPower above the target, using more patients than necessary, while the ELIR and Morita methods give an avgPower below it.
+Table~\ref{tab:ess} reports the ESS from the moment, ELIR and Morita methods and the avgPower of the resulting trial under the MAP design prior, for a target of 80\%. Reducing the control arm by the prior ESS either gives a larger trial than needed or misses the target: the moment method gives an avgPower above the target, requiring more patients than necessary, while the ELIR and Morita methods give an avgPower below it.
 
 <<ess_table, results = "asis">>=
 @
 
 \subsection{Sensitivity analysis}\label{sec:crohn-drift}
-The sample sizes above are determined assuming that the control mean of the new trial follows the historical data.
+The sample sizes above are determined using the MAP prior as design prior, that is, assuming that the control mean of the new trial follows the historical data.
 To see how they behave when it does not, we change this assumption in a sensitivity analysis, as recommended for historical controls \citep{ghadessi2020roadmap}.
-Writing the MAP design prior as $\pi_D(\theta_C) = \sum_{j=1}^{3} w_j\, N(\mu_j, \sigma_j^2)$, we consider the following alternatives.
+Writing the MAP prior as $\pi_D(\theta_C) = \sum_{j} w_j\, N(\mu_j, \sigma_j^2)$, we consider the following alternatives for the design prior.
 \begin{itemize}
   \item Shifted: $\sum_{j} w_j\, N(\mu_j + s, \sigma_j^2)$, with $s > 0$ when the control does better than the historical controls suggest.
   \item Scaled: $\sum_{j} w_j\, N(\mu_j, c^2\sigma_j^2)$, with a scale factor $c$ and the means unchanged.
   \item Replaced entirely: a skeptical prior $N(90, 17.6^2)$ from the best historical control study, as in \citet{best_beyond_2025}, so the control does much better than the MAP prior assumes,
         an optimistic prior $N(36, 4.9^2)$ from the worst historical control study, so the control does worse, and a Dirac point mass at the historical control mean of 50, which gives the conditional metrics.
 \end{itemize}
-We consider trials with a fixed total of 40 patients, split as in Table~\ref{tab:splits}, so that all analysis priors are compared at the same total, and the same analysis for the smallest trials of Table~\ref{tab:sizes} is reported in Appendix~\ref{app:sens}.
+We consider trials with a fixed total of 40 patients, allocated as in Table~\ref{tab:splits}, so that all analysis priors are compared at the same total, and the same analysis for the smallest trials of Table~\ref{tab:sizes} is reported in Appendix~\ref{app:sens}.
 
 Shifting the design prior (Figure~\ref{fig:shifted}) identifies the sweet spot \citep{viele_use_2014}, the range of shifts
 in which a trial has both a lower avgT1E and a higher avgPower than the trial without borrowing.
@@ -419,26 +409,25 @@ Outside its sweet spot, a trial has an avgT1E above its nominal level for positi
 and an avgPower lower than the trial without borrowing for negative shifts.
 
 Scaling the design prior by a factor $c > 1$ (Figure~\ref{fig:scaled}) makes the MAP prior
-lose avgPower and raises its avgT1E, whereas the robust priors are much less affected. As the design prior becomes vaguer, both metrics of the trials with borrowing move towards 0.5, as shown for a normal design prior in Section~\ref{sec:normal-oc}.
+lose avgPower and raises its avgT1E, whereas the robust priors are much less affected. As the design prior becomes vaguer, both metrics of the trials with borrowing move towards 0.5, as shown analytically for a normal design prior in Section~\ref{sec:normal-oc}.
 
 Replacing the design prior entirely (Figure~\ref{fig:switched}) shows that the skeptical prior inflates the avgT1E and the optimistic prior reduces the avgPower, most for the MAP prior.
 The Dirac prior fixes the control mean at its historical value and gives the conditional type I error rate and power, which are respectively lower and higher than the avgT1E and avgPower under the MAP design prior,
-because averaging over the uncertainty on the control mean pulls both towards 0.5. The exact values are reported in Table~\ref{tab:switchdesign}
-of Appendix~\ref{app:sens}.
+because averaging over the uncertainty on the control mean pulls both towards 0.5.
 
 In all three analyses, a larger $\omega$ gives more protection against a wrong design prior, at the price of the borrowing gain.
 
 
-<<shifted, fig.width = 6.5, fig.height = 4, fig.pos = "ht", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splits}, under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the MAP design prior is shifted by $s$ CDAI points. The lines are the analysis priors, the dashed line is the trial without borrowing, and the dark and light gray areas are the sweet spots of the MAP prior and of the robust MAP prior with $\\omega = 0.5$.">>=
+<<shifted, fig.width = 6.5, fig.height = 4, fig.pos = "ht", fig.cap = "Trials with a total of 40 patients, allocated as in Table~\\ref{tab:splits}, under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the MAP design prior is shifted by $s$ CDAI points. The lines are the analysis priors, the dashed line is the trial without borrowing, and the dark and light gray areas are the sweet spots of the MAP prior and of the robust MAP prior with $\\omega = 0.5$.">>=
 @
 
-<<scaled, fig.width = 6.5, fig.height = 4, fig.pos = "ht", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splits}, under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the standard deviations of the MAP design prior are multiplied by a factor $c$ and its means are unchanged. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
+<<scaled, fig.width = 6.5, fig.height = 4, fig.pos = "ht", fig.cap = "Trials with a total of 40 patients, allocated as in Table~\\ref{tab:splits}, under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the standard deviations of the MAP design prior are multiplied by a factor $c$ and its means are unchanged. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
 @
 
 <<switch_helpers, include = FALSE>>=
 @
 
-<<switched, fig.width = 7.5, fig.height = 3.2, out.width = "\\textwidth", fig.pos = "ht", dev = "cairo_pdf", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splits}, under the SC, with one panel for each analysis prior. Each arrow starts at the blue dot, the avgT1E and avgPower under the MAP design prior for which the trials are planned, and ends at the values under the optimistic design prior $N(36, 4.9^2)$, a Dirac point mass at the historical mean 50, or the skeptical design prior $N(90, 17.6^2)$. The dashed lines are the values of the trial without borrowing.">>=
+<<switched, fig.width = 7.5, fig.height = 3.2, out.width = "\\textwidth", fig.pos = "ht", dev = "cairo_pdf", fig.cap = "Trials with a total of 40 patients, allocated as in Table~\\ref{tab:splits}, under the SC, with one panel for each analysis prior. Each arrow starts at the blue dot, the avgT1E and avgPower under the MAP design prior for which the trials are planned, and ends at the values under the optimistic design prior $N(36, 4.9^2)$, a Dirac point mass at the historical mean 50, or the skeptical design prior $N(90, 17.6^2)$. The dashed lines are the values of the trial without borrowing.">>=
 @
 
 
@@ -447,16 +436,15 @@ In all three analyses, a larger $\omega$ gives more protection against a wrong d
 % ============================================================================
 \section{Discussion}\label{sec:discussion}
 % ============================================================================
-We calculated the sample size of trials that borrow historical controls so that the avgPower, the power averaged over a design prior on the control mean, reaches a target. For normal priors the avgPower and the avgT1E have closed forms, and with aligned priors each patient the prior is worth replaces one concurrent control. The closed forms include the fixed power prior, the most commonly used approach in phase II trials that borrow external data \citep{weru2026uptake}, and for the MAP prior, with or without a robust component, the second most used, a single numerical integral replaces simulation. In the Crohn's disease trial the robust priors needed more patients than the MAP prior but were less affected by a wrong design prior.
-%%, and under aligned priors the avgT1E is at the nominal level, exactly for a normal prior and approximately, as observed empirically, for normal mixtures.
+We calculated the sample size of trials that borrow historical controls so that the avgPower, the power averaged over a design prior on the control mean, reaches a target. For normal priors the avgPower and the avgT1E have closed forms, and with aligned analysis and design priors each patient the prior is worth replaces one concurrent control. The closed forms include the fixed power prior, the most commonly used approach in phase II trials that borrow external data \citep{weru2026uptake}, and for the MAP prior, the second most used, a single numerical integral replaces simulation.%%, and under aligned priors the avgT1E is at the nominal level, exactly for a normal prior and approximately, as observed empirically, for normal mixtures.
 
 In practice, the sample size of Bayesian trials is rarely determined in a fully Bayesian way: in the systematic review of \citet{marks2026systematic} only 7 of 164 Bayesian randomized trials
-(4\%) used a fully Bayesian method, and most (58\%) combined a Bayesian analysis with a frequentist power calculation at fixed parameter values. The avgPower fixes
-the treatment effect, as this hybrid approach does, but averages over a design prior on the control mean. Under normal priors, the inequality behind its sample sizes is the one that \citet{whitehead2008bayesian} reach under the SC from a posterior criterion, which we see as a reassurance on the validity of the avgPower, since a sample size that meets one criterion also meets the other.
+(4\%) used a fully Bayesian method, and most (58\%) combined a Bayesian analysis with a frequentist power calculation at fixed parameter values. The avgPower can be considered a middle ground between a fully Bayesian and this hybrid approach, since it fixes
+the treatment effect, as the hybrid one does, but averages over a design prior on the control mean. Under normal priors, the inequality behind its sample sizes is the one that \citet{whitehead2008bayesian} reach under the SC from a posterior criterion, which we see as a reassurance on the validity of the avgPower, since a sample size that meets one criterion also meets the other.
 
 For trials that borrow on
 the control arm, the sample size is often found by simulation \citep{chen2011bayesian, yuan2022bayesian}, and, to our knowledge, only \citet{qi2023sample} average
-the power over a MAP prior of the control mean, also by simulation. They use MCMC and, for unbalanced allocations, reduce only the control arm, keeping the treatment arm at the size needed without borrowing, and their application shows results only for the MAP prior without a robust component. Our numerical integration has no Monte Carlo error, searches over both arms for the best split, the smallest trial and the smallest arm, and covers the robust MAP prior.
+the power over a MAP prior of the control mean, also by simulation. They use MCMC and, for unbalanced allocations, reduce only the control arm, keeping the treatment arm at the size needed without borrowing, and their application shows results only for the MAP prior without a robust component. Our numerical integration has no Monte Carlo error, searches over both arms for the best allocation, the smallest trial and the smallest arm, and covers the robust MAP prior.
 A common alternative is to reduce the control arm by the prior ESS, but there is no consensus
 on which ESS to use for a mixture, and in our application the moment method gave a larger trial than needed while the ELIR and Morita methods gave underpowered sample sizes.
 
@@ -470,11 +458,11 @@ a shift of the control mean away from the historical controls. As expected, the 
 
 Our results are for a normal endpoint with known $\sigma$ and for normal priors, including the fixed power prior, and MAP and robust MAP priors. Other endpoints, such as binary or count, can be approximated on the log odds or log rate scale with the same formulas, but an exact calculation would need its own treatment. The standard deviation $\sigma$ could also be given a prior, built from historical studies \citep{de2007using, chen2011bayesian, schmidli2017variance} or as a gamma prior on the precision \citep{whitehead2008bayesian}, although \citet{walley2015advantages} found that integrating over it changed little compared with a fixed best estimate.
 For the MAP priors, the hyperpriors on the population mean and on the heterogeneity between trials $\tau$ matter: we used a unit information prior for the mean and a half normal prior for $\tau$ with a scale set relative to $\sigma$, but when few historical studies are available
-the choice of the prior for $\tau$ may become crucial \citep{rover2021weakly}, so the sensitivity of the sample sizes to it should be studied.
+the choice of the prior for $\tau$ requires particular care \citep{rover2021weakly}, so the sensitivity of the sample sizes to it should be studied.
 
-Other analysis priors, such as the empirical Bayes power prior \citep{gravestock2017adaptive, gravestock2019power} or the commensurate prior \citep{hobbs_2011}, could also be used, as could robust components with heavier tails or with a data dependent location \citep{weru_information_2026}.
-The design prior could also be placed on the treatment effect, elicited for instance from experts \citep{walley2015advantages}, which gives what is called predictive power \citep{spiegelhalter_monitoring_1986, micheloud_power_2022}, assurance \citep{ohagan_assurance_2005} or probability of success \citep{ibrahim2015bayesian}. An informative analysis prior could also be placed on the treatment effect, but it conflicts with the null hypothesis, so metrics other than the avgT1E are needed \citep{best_beyond_2025}.
-Future work could also include covariate adjustment, interim analyses \citep{gsponer_practical_2014}, adaptive allocation or sample size based on prior-data conflict \citep{hobbs2013adaptive, schmidli_robust_2014}, and several treatment arms sharing one control \citep{whitehead2015bayesian}.
+Other analysis priors, such as the empirical Bayes power prior \citep{gravestock2017adaptive, gravestock2019power} or the commensurate prior \citep{hobbs_2011}, could be used, as could robust components with heavier tails, such as a $t$ distribution, or with a data dependent location \citep{weru_information_2026}.
+The design prior could also be placed on the treatment effect, elicited for instance from experts \citep{walley2015advantages}, which gives what is called predictive power \citep{spiegelhalter_monitoring_1986, micheloud_power_2022}, assurance \citep{ohagan_assurance_2005} or probability of success \citep{ibrahim2015bayesian}. The same holds for the analysis prior if prior knowledge about the effect is available, but it then conflicts with the null hypothesis, so metrics other than the avgT1E are needed \citep{best_beyond_2025}.
+Future work may include covariate adjustment, interim analyses \citep{gsponer_practical_2014}, adaptive allocation or sample size based on prior-data conflict \citep{hobbs2013adaptive, schmidli_robust_2014}, and several treatment arms sharing one control \citep{whitehead2015bayesian}.
 
 
 \section*{Software and Data Availability}

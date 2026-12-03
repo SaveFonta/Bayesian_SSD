@@ -3,8 +3,8 @@
 S3method(avgoc2S,default)
 S3method(avgoc2S,normMix)
 export(avgoc2S)
+export(ssize_alloc2S)
 export(ssize_arm2S)
-export(ssize_split2S)
 export(ssize_total2S)
 importFrom(stats,
   dnorm,

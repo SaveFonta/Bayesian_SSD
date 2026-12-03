@@ -7,12 +7,11 @@
 \title{avgPowerSSD: average power and sample size for trials borrowing historical controls}
 \description{
 Two arm trials with a normal outcome (known standard deviation) that borrow
-historical controls through a normal prior or a robust meta-analytic-predictive
+historical controls through a robust meta-analytic-predictive
 (MAP) mixture prior on the control mean. The package computes the average type
 I error (avgT1E) and the average power (avgPower) over a design prior on the
-control mean, by one dimensional integration of the conditional probability of
-success of RBesT, and the sample size calculation for a target average power:
-\code{ssize_total2S()}, \code{ssize_split2S()} and \code{ssize_arm2S()}.
+control mean and the sample size calculation for a target average power:
+\code{ssize_total2S()}, \code{ssize_alloc2S()} and \code{ssize_arm2S()}.
 }
 \author{
 \strong{Maintainer}: Saverio Fontana \email{saverio.fontana@uzh.ch}
@@ -20,7 +19,6 @@ success of RBesT, and the sample size calculation for a target average power:
 Authors:
 \itemize{
   \item Saverio Fontana \email{saverio.fontana@uzh.ch}
-  \item Leonhard Held
 }
 
 }

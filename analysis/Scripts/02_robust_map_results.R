@@ -1,7 +1,7 @@
 # 02_robust_map_results.R
 
 #   sizes  : smallest trial for each analysis prior (ssize_total2S). All sample sizes are decimals, not rounded
-#   splits : best split of a fixed total n = 60, 40, 20 (ssize_split2S)
+#   splits : best allocation of a fixed total n = 60, 40, 20 (ssize_alloc2S)
 #   few    : smallest n_T for a given number of controls (ssize_arm2S), SC with 0 to 20 controls and
 #            DC with 20 to 100 controls (NA when no n_T reaches the power)
 #   ess    : ESS shortcut, only for SC
@@ -69,12 +69,12 @@ sizes <- expand_grid(rule = names(crit), prior = names(priors)) |>
 elapsed("table 1, the smallest trials")
 
 
-# ---- Table 2: the best split of a fixed total of patients ------------------------------------------------
+# ---- Table 2: the best allocation of a fixed total of patients ------------------------------------------------
 best_split <- function(case) {
   analysis_prior <- priors[[case$prior]]
   rule <- crit[[case$rule]]
 
-  split <- ssize_split2S(
+  split <- ssize_alloc2S(
     prior_T,
     analysis_prior,
     rule,
@@ -86,7 +86,11 @@ best_split <- function(case) {
   data.frame(n_T = split$n1, n_C = split$n2, avgPower = split$avg_power)
 }
 
-splits <- expand_grid(rule = names(crit), prior = names(priors), N = c(60, 40, 20)) |>
+# the DC needs many more patients than the SC, so its totals are larger
+splits <- bind_rows(
+  expand_grid(rule = "SC", prior = names(priors), N = c(60, 40, 20)),
+  expand_grid(rule = "DC", prior = names(priors), N = c(100, 80, 60))
+) |>
   run_rows(best_split, cores)
 elapsed("table 2, the best splits")
 

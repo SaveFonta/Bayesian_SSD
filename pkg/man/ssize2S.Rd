@@ -3,7 +3,7 @@
 \name{ssize2S}
 \alias{ssize2S}
 \alias{ssize_arm2S}
-\alias{ssize_split2S}
+\alias{ssize_alloc2S}
 \alias{ssize_total2S}
 \title{Sample size of a two arm trial with borrowed controls to achieve a target average power}
 \usage{
@@ -22,7 +22,7 @@ ssize_arm2S(
   ...
 )
 
-ssize_split2S(
+ssize_alloc2S(
   prior1,
   prior2,
   decision,
@@ -78,15 +78,15 @@ controls, that is borrowing only).}
 }
 \value{
 \code{ssize_arm2S()} returns a one row data frame with \code{n1}, \code{n2}, \code{n_total}, \code{ratio} and the
-achieved \code{avg_power}. \code{ssize_split2S()} and \code{ssize_total2S()} return the same columns for the best
-split.
+achieved \code{avg_power}. \code{ssize_alloc2S()} and \code{ssize_total2S()} return the same columns for the best
+allocation.
 }
 \description{
 \itemize{
 \item \code{ssize_arm2S()} finds the smallest trial in one of three ways: for a fixed allocation ratio
 \code{n1 / n2} (argument \code{ratio}), for a fixed treatment arm \code{n1}, or for a fixed control arm \code{n2}.
-\item \code{ssize_split2S()} finds, for a total \code{n}, the split with the highest average power.
-\item \code{ssize_total2S()} finds the smallest total \code{n} whose best split, from \code{ssize_split2S()}, reaches the
+\item \code{ssize_alloc2S()} finds, for a total \code{n}, the allocation with the highest average power.
+\item \code{ssize_total2S()} finds the smallest total \code{n} whose best allocation, from \code{ssize_alloc2S()}, reaches the
 target power.
 }
 }
@@ -101,7 +101,7 @@ crit <- decision2S(pc = 0.95, qc = 0, lower.tail = TRUE)
 ssize_arm2S(prior_t, prior_c, crit, delta = -60, design_prior2 = prior_c, ratio = 2)
 # with 24 treated patients fixed, how many concurrent controls are needed
 ssize_arm2S(prior_t, prior_c, crit, delta = -60, design_prior2 = prior_c, n1 = 24)
-# smallest total sample size, with its best split
+# smallest total sample size, with its best allocation
 ssize_total2S(prior_t, prior_c, crit, delta = -60, design_prior2 = prior_c)
 }
 }

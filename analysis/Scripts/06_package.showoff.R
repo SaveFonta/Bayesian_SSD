@@ -16,34 +16,40 @@ sigma <- 15
 data <- data.frame(study = c("A", "B", "C"), n = c(50, 60, 80), y = c(20, 22, 18))
 data$y.se <- sigma / sqrt(data$n)
 
-# MAP prior of the control mean: fit by MCMC, then approximate by a mixture of
-# three normals (with Nc = 1 it is a single normal, and is possible to use the closed forms of the paper)
+# MAP prior of the control mean: fit by MCMC, then approximate by a mixture of 3 normals
 set.seed(1)
 gmap <- gMAP(
   cbind(y, y.se) ~ 1 | study, weights = n, data = data, family = gaussian,
-  beta.prior = cbind(0, sigma), tau.dist = "HalfNormal", tau.prior = cbind(0, sigma / 2)
+  beta.prior = cbind(0, sigma), tau.dist = "HalfNormal",
+  tau.prior = cbind(0, sigma / 2)
 )
 p_MAP <- automixfit(gmap, Nc = 3)
+
+# Note that Nc = 1 returns a single normal
+# making it possible to use the closed forms of the paper
 
 # Robust version, with a probability of 20% that the control mean of the new
 # trial is not exchangeable with the historical ones
 p_robust <- robustify(p_MAP, weight = 0.2, mean = mean(p_MAP))
 
-# Vague analysis prior of the treatment arm
+# Vague analysis prior on the treatment arm
 p_vague <- mixnorm(c(1, mean(p_robust), sigma * 100), sigma = sigma)
 
-# Decision: success when P(delta > 0 | data) >= 0.95. Target: an avgPower of 90%
-# at delta = 10, with the MAP prior as design prior
+# Decision: success when P(delta > 0 | data) >= 0.95.
+# Target: an avgPower of 90% at delta = 10, with the MAP prior as design prior
 decision <- decision2S(pc = 0.95, qc = 0, lower.tail = FALSE)
 
 # How many patients in the treatment and in the control arm?
 ssize_total2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
-              delta = 10, design_prior2 = p_MAP, avgPower = 0.9)
+              delta = 10, design_prior2 = p_MAP, avgPower = 0.9)  |>
+              round(digits = 2)
 
 # How many treated patients if only 20 controls are available?
 ssize_arm2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
-            delta = 10, design_prior2 = p_MAP, avgPower = 0.9, n2 = 20)
+            delta = 10, design_prior2 = p_MAP, avgPower = 0.9, n2 = 20)  |>
+            round(digits = 2)
 
-# What is the best split of a fixed total of 40 patients?
-ssize_split2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
-              delta = 10, design_prior2 = p_MAP, n = 40)
+# What is the best allocation of a fixed total of 40 patients?
+ssize_alloc2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
+              delta = 10, design_prior2 = p_MAP, n = 40) |>
+              round(digits = 2)

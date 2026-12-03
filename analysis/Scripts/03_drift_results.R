@@ -10,15 +10,16 @@ cores <- as.integer(Sys.getenv("CORES", "4"))
 priors <- analysis_priors[c("MAP", "robust_0.2", "robust_0.35", "robust_0.5", "vague")]
 
 
-# ---- I need the design from Table 1 (the smallest each analysis prior) and the best splits of 40 patients (from Table 2) ------------------
+# ---- I need the design from Table 1 (the smallest each analysis prior) and the best allocations of a fixed total (from Table 2):
+# 40 patients under the SC and 100 under the DC, which needs many more patients ------------------
 robust_map_results <- readRDS("analysis/Output/02_robust_map_results.rds")
 
 sizes <- robust_map_results$sizes
-fixed40 <- robust_map_results$splits |> filter(N == 40)
+fixed <- robust_map_results$splits |> filter((rule == "SC" & N == 40) | (rule == "DC" & N == 100))
 
 designs <- bind_rows(
   smallest = sizes,
-  fixed40 = fixed40,
+  fixed = fixed,
   .id = "set"
 ) |>
   select(set, rule, prior, n_T, n_C)

@@ -67,10 +67,6 @@ and the average type I error is the same quantity at the null effect.
 It complements \code{\link[RBesT:oc2S]{RBesT::oc2S()}}, which returns the conditional probability of success
 for fixed values of both means.
 }
-\details{
-The conditional probability of success of \code{\link[RBesT:oc2S]{RBesT::oc2S()}} is integrated numerically over
-the design prior, so every normal mixture prior is allowed.
-}
 \section{Convention}{
 
 As in RBesT, arm 1 is the treatment arm and arm 2 the control arm, and the

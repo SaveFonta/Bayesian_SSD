@@ -25,5 +25,5 @@ Use `make main` or `make main-noappendix`. It needs R (4.6.2 was used), LaTeX, R
 R packages `dplyr`, `tidyr`, `ggplot2`, `patchwork`, `ggrepel`, `knitr`, `kableExtra` and `devtools`.
 The saved results in `analysis/Output/` are enough to build the paper.
 
-To recompute them, run the scripts in `analysis/Scripts/` in the order `00`, `02`, `03`, `04`. The scripts `02` and `03`
+To recompute them, run the scripts in `analysis/Scripts/` in the order `00`, `02`, `03`. The scripts `02` and `03`
 use `CORES` cores (4 by default), for example `CORES=16 Rscript analysis/Scripts/02_robust_map_results.R`.

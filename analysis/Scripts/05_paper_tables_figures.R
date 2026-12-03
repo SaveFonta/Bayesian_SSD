@@ -224,14 +224,6 @@ smallest <- function(K, nA = n_A) {
 sc <- smallest(K)
 dc <- smallest(K_DC)
 
-level <- 0.975
-V_delta <- function(n_T, n_C, nA = n_A) sigma^2 * (1 / n_T + 1 / (n_C + nA)) # posterior variance of delta
-width <- function(n_T, n_C, nA = n_A) 2 * qnorm(level) * sqrt(V_delta(n_T, n_C, nA))
-
-width_sc <- width(sc$n_T, sc$n_C) # smallest trial with borrowing (SC): 94.6
-width(sc$n_T, sc$n_T, nA = 0) # trial without borrowing (SC): also 94.6
-width_dc <- width(dc$n_T, dc$n_C)
-
 
 ## ---- normal_table ----
 table_normal <- data.frame(
@@ -239,8 +231,7 @@ table_normal <- data.frame(
   fmt(c(K, K_DC)),
   fmt(c(sc$n_T, dc$n_T)),
   fmt(c(sc$n_C, dc$n_C)),
-  fmt(c(sc$N, dc$N)),
-  fmt(c(width_sc, width_dc))
+  fmt(c(sc$N, dc$N))
 )
 
 knitr::kable(
@@ -249,11 +240,11 @@ knitr::kable(
   booktabs = TRUE,
   escape = FALSE,
   row.names = FALSE,
-  align = "lrrrrr",
+  align = "lrrrr",
   label = "normal",
   position = "H",
-  col.names = c("Criterion", "$K$", r"($n_T$)", r"($n_C$)", r"($n^*$)", "Width"),
-  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ with the normal prior $N(50, \sigma^2/20)$ as analysis and design prior, with $n^*$ the total sample size, and width of the 95\% credible interval for $\delta$.)"
+  col.names = c("Criterion", "$K$", r"($n_T$)", r"($n_C$)", r"($n^*$)"),
+  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ with the normal prior $N(50, \sigma^2/20)$ as analysis and design prior, with $n^*$ the total sample size.)"
 )
 
 ## ---- nstar ----
@@ -335,13 +326,9 @@ robust_map_results <- readRDS("analysis/Output/02_robust_map_results.rds")
 # put the rows of a table of results in the order of the analysis priors of the tables
 in_table_order <- function(results) arrange(results, match(prior, ord))
 
-# smallest trials under the SC and the DC with the average width of the 95% credible interval for delta over the MAP
-# design prior (04_interval_widths.R)
-sizes_widths <- readRDS("analysis/Output/04_interval_widths.rds")$sizes_widths
-
 # the smallest trial of each analysis prior under a rule (SC or DC)
 smallest_trials <- function(which_rule) {
-  sizes_widths |> filter(rule == which_rule) |> in_table_order()
+  robust_map_results$sizes |> filter(rule == which_rule) |> in_table_order()
 }
 sizes_sc <- smallest_trials("SC")
 
@@ -350,8 +337,7 @@ table_sizes <- data.frame(
   fmt(sizes_sc$n_T),
   fmt(sizes_sc$n_C),
   fmt(sizes_sc$N),
-  fmt(sizes_sc$avgT1E, 3),
-  fmt(sizes_sc$width)
+  fmt(sizes_sc$avgT1E, 3)
 )
 
 knitr::kable(
@@ -360,15 +346,15 @@ knitr::kable(
   booktabs = TRUE,
   escape = FALSE,
   row.names = FALSE,
-  align = "lrrrrr",
+  align = "lrrrr",
   label = "sizes",
-  col.names = c("Analysis prior", r"($n_T$)", r"($n_C$)", r"($n^*$)", "avgT1E", "Width"),
-  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the SC, with $n^*$ the total sample size, and average width of the 95\% credible interval for $\delta$ over the MAP design prior.)"
+  col.names = c("Analysis prior", r"($n_T$)", r"($n_C$)", r"($n^*$)", "avgT1E"),
+  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the SC, with $n^*$ the total sample size.)"
 )
 #just found out that instead of "//" we can also use this r"()" !!!!
 
 ## ---- splits_table ----
-# the best split of a total of N patients, written "n_T + n_C", with its average power
+# the best allocation of a total of N patients, written "n_T + n_C", with its average power
 best_splits <- function(which_rule, total) {
   robust_map_results$splits |>
     filter(rule == which_rule, N == total) |>
@@ -397,8 +383,8 @@ knitr::kable(
   row.names = FALSE,
   align = "lrrrrrr",
   label = "splits",
-  col.names = c("Analysis prior", "Split", "avgPower", "Split", "avgPower", "Split", "avgPower"),
-  caption = "Best split of a fixed total of 20, 40 and 60 patients, written as $n_T + n_C$, with its avgPower under the SC."
+  col.names = c("Analysis prior", "Allocation", "avgPower", "Allocation", "avgPower", "Allocation", "avgPower"),
+  caption = "Best allocation of a fixed total of 20, 40 and 60 patients, written as $n_T + n_C$, with its avgPower under the SC."
 ) |>
   kableExtra::add_header_above(
     c(" " = 1, "$n = 20$" = 2, "$n = 40$" = 2, "$n = 60$" = 2),
@@ -430,7 +416,7 @@ knitr::kable(
   align = "lrrrrr",
   label = "constrained",
   col.names = c("Analysis prior", paste0("$n_C = ", names(treated_sc)[-1], "$")),
-  caption = "Smallest trial reaching an avgPower of 80\\% when $n_C$ concurrent controls are available, written as $n_T + n_C$, under the SC. A ``-'' means that the avgPower stays below 80\\% for every number of treated patients up to 1000."
+  caption = "Smallest trial reaching an avgPower of 80\\% when only $n_C$ concurrent controls are available, written as $n_T + n_C$, under the SC. A ``-'' means that the avgPower stays below 80\\% for every number of treated patients up to 1000."
 )
 
 
@@ -466,17 +452,17 @@ knitr::kable(
   align = "lrrrrrr",
   label = "ess",
   col.names = c("Analysis prior", "ESS", "avgPower", "ESS", "avgPower", "ESS", "avgPower"),
-  caption = "ESS of each method and avgPower, under the MAP design prior, of the trial given by the closed form with that ESS, under the SC."
+  caption = "Prior ESS from the moment, ELIR and Morita methods, and avgPower of the resulting trial, under the SC."
 ) |>
   kableExtra::add_header_above(c(" " = 1, "Moment" = 2, "ELIR" = 2, "Morita" = 2))
 
 
 ## ---- shifted ----
-plot_shifted("SC", "fixed40")
+plot_shifted("SC", "fixed")
 
 
 ## ---- scaled ----
-plot_scaled("SC", "fixed40")
+plot_scaled("SC", "fixed")
 
 
 ## ---- switch_helpers ----
@@ -504,8 +490,8 @@ table_switch_design <- function(which_set, which_rule = "SC") {
 
 ## ---- switched ----
 # One panel per analysis prior, all with the same axes. The dot is the value under the MAP design prior (the planned value)
-# and each arrow ends at the value under another design prior.
-sw <- named_results |> filter(rule == "SC", set == "fixed40")
+# and each arrow ends at the value under another design prior. The DC version (Appendix B) is the chunk switched_dc.
+sw <- named_results |> filter(rule == "SC", set == "fixed")
 sw$prior_label <- factor(prior_labels[sw$prior], levels = prior_labels[ord])
 design_names <- c(optimistic = "Optimistic", Dirac = "Dirac", skeptical = "Skeptical")
 
@@ -517,12 +503,12 @@ panel_titles <- c(
   robust_0.5 = 'omega == 0.5'
 )
 
-#central point, thus the result under design MAP (the trials are planned for it)
+# central point, thus the result under design MAP (the trials are planned for it)
 planned <- sw |>
   filter(design == "MAP", prior != "vague") |>
   select(prior_label, x0 = avgT1E, y0 = avgPower)
 
-# extremes of the cross, thus the results under non MAP
+# ends of the arrows, thus the results under the other design priors
 moved <- sw |>
   filter(design != "MAP", prior != "vague") |>
   left_join(planned, by = "prior_label") |>
@@ -534,7 +520,7 @@ moved <- sw |>
 # reference lines
 no_borrowing_sw <- sw |> filter(prior == "vague", design == "MAP")
 
-# I spent way too much time in choosing the colour.... but they are also for colorblind!
+# colorblind friendly colours
 okabe <- palette.colors(palette = "Okabe-Ito", names = TRUE)
 design_cols <- c(
   Optimistic = okabe[["bluishgreen"]],
@@ -542,27 +528,18 @@ design_cols <- c(
   Skeptical = okabe[["vermillion"]]
 )
 
-
-# part by part so easier
-# this could already be a plot, but better to facet
-arrows <- ggplot(moved) +
+ggplot(moved) +
   geom_vline(xintercept = no_borrowing_sw$avgT1E, linetype = "dashed", linewidth = 0.35) +
   geom_hline(yintercept = no_borrowing_sw$avgPower, linetype = "dashed", linewidth = 0.35) +
   geom_segment(
     aes(x = x0, y = y0, xend = avgT1E, yend = avgPower, colour = design_prior),
     linewidth = 0.7,
     arrow = arrow(length = unit(0.14, "cm"))
-  ) + #type = "open" also nice
-  geom_point(aes(x0, y0), colour = okabe[["blue"]], size = 1.8)
-
-
-arrows +
+  ) +
+  geom_point(aes(x0, y0), colour = okabe[["blue"]], size = 1.8) +
   scale_colour_manual(values = design_cols, name = NULL) +
   scale_x_continuous(breaks = seq(0, 0.3, by = 0.1), limits = c(0, max(moved$avgT1E))) +
-  scale_y_continuous(
-    limits = c(no_borrowing_sw$avgPower, max(moved$avgPower)),
-    breaks = seq(0.7, 0.9, by = 0.1)
-  ) +
+  scale_y_continuous(breaks = seq(0.7, 0.9, by = 0.1), limits = c(no_borrowing_sw$avgPower, max(moved$avgPower))) +
   facet_wrap(~panel, nrow = 1, labeller = label_parsed) +
   labs(x = "avgT1E", y = "avgPower") +
   theme_minimal(base_size = 11) +
@@ -575,7 +552,7 @@ arrows +
 
 
 ## ---- switch_design_table ----
-table_switch <- table_switch_design("fixed40")
+table_switch <- table_switch_design("fixed")
 
 knitr::kable(
   table_switch,
@@ -605,8 +582,7 @@ table_sizes_dc <- data.frame(
   fmt(sizes_dc$n_T),
   fmt(sizes_dc$n_C),
   fmt(sizes_dc$N),
-  fmt(sizes_dc$avgT1E * 1e5), # the avgT1E under the DC is about 3e-5, so it is shown in units of 1e-5
-  fmt(sizes_dc$width)
+  fmt(sizes_dc$avgT1E * 1e5) # the avgT1E under the DC is about 3e-5, so it is shown in units of 1e-5
 )
 
 knitr::kable(
@@ -615,27 +591,27 @@ knitr::kable(
   booktabs = TRUE,
   escape = FALSE,
   row.names = FALSE,
-  align = "lrrrrr",
+  align = "lrrrr",
   label = "sizesdc",
   position = "H",
-  col.names = c("Analysis prior", r"($n_T$)", r"($n_C$)", r"($n^*$)", r"(avgT1E ($\times 10^{-5}$))", "Width"),
-  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the DC, with $n^*$ the total sample size, the avgT1E in units of $10^{-5}$, and average width of the 95\% credible interval for $\delta$ over the MAP design prior.)"
+  col.names = c("Analysis prior", r"($n_T$)", r"($n_C$)", r"($n^*$)", r"(avgT1E ($\times 10^{-5}$))"),
+  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the DC, with $n^*$ the total sample size, the avgT1E in units of $10^{-5}$.)"
 )
 
 
 ## ---- splits_table_dc ----
+splits_100_dc <- best_splits("DC", 100)
+splits_80_dc <- best_splits("DC", 80)
 splits_60_dc <- best_splits("DC", 60)
-splits_40_dc <- best_splits("DC", 40)
-splits_20_dc <- best_splits("DC", 20)
 
 table_splits_dc <- data.frame(
   labs[ord],
-  splits_20_dc$split,
-  splits_20_dc$power,
-  splits_40_dc$split,
-  splits_40_dc$power,
   splits_60_dc$split,
-  splits_60_dc$power
+  splits_60_dc$power,
+  splits_80_dc$split,
+  splits_80_dc$power,
+  splits_100_dc$split,
+  splits_100_dc$power
 )
 
 knitr::kable(
@@ -647,11 +623,11 @@ knitr::kable(
   align = "lrrrrrr",
   label = "splitsdc",
   position = "H",
-  col.names = c("Analysis prior", "Split", "avgPower", "Split", "avgPower", "Split", "avgPower"),
-  caption = "Best split of a fixed total of 20, 40 and 60 patients, written as $n_T + n_C$, with its avgPower, under the DC."
+  col.names = c("Analysis prior", "Allocation", "avgPower", "Allocation", "avgPower", "Allocation", "avgPower"),
+  caption = "Best allocation of a fixed total of 60, 80 and 100 patients, written as $n_T + n_C$, with its avgPower, under the DC."
 ) |>
   kableExtra::add_header_above(
-    c(" " = 1, "$n = 20$" = 2, "$n = 40$" = 2, "$n = 60$" = 2),
+    c(" " = 1, "$n = 60$" = 2, "$n = 80$" = 2, "$n = 100$" = 2),
     escape = FALSE
   ) |>
   kableExtra::kable_styling(latex_options = "scale_down") # the table has seven columns
@@ -673,16 +649,12 @@ knitr::kable(
   label = "constraineddc",
   position = "H",
   col.names = c("Analysis prior", paste0("$n_C = ", names(treated_dc)[-1], "$")),
-  caption = "Smallest trial reaching an avgPower of 80\\% when $n_C$ concurrent controls are available, written as $n_T + n_C$, under the DC, with a larger grid of controls than under the SC since the DC needs many more patients. A ``-'' means that the avgPower stays below 80\\% for every number of treated patients up to 1000."
+  caption = "Smallest trial reaching an avgPower of 80\\% when only $n_C$ concurrent controls are available, written as $n_T + n_C$, under the DC. A ``-'' means that the avgPower stays below 80\\% for every number of treated patients up to 1000."
 )
 
 
-## ---- shifted_dc ----
-plot_shifted("DC", "fixed40")
-
-
 ## ---- switch_design_table_dc ----
-table_switch_dc <- table_switch_design("fixed40", "DC")
+table_switch_dc <- table_switch_design("fixed", "DC")
 
 knitr::kable(
   table_switch_dc,
@@ -704,31 +676,67 @@ knitr::kable(
   kableExtra::kable_styling(latex_options = "scale_down") # the table has nine columns
 
 
-## ---- scaled_dc ----
-plot_scaled("DC", "fixed40")
+## ---- switched_smallest ----
+# The figure of the chunk switched (Figure 5) for the smallest trials of Table 2. Here the planned avgPower is 80% for every
+# analysis prior, so the y axis starts at the lowest arrow and not at the line of the trial without borrowing.
+sw <- named_results |> filter(rule == "SC", set == "smallest")
+sw$prior_label <- factor(prior_labels[sw$prior], levels = prior_labels[ord])
+design_names <- c(optimistic = "Optimistic", Dirac = "Dirac", skeptical = "Skeptical")
 
+# panel titles, as plotmath strings: the weight omega of the robust component of the analysis prior (read by label_parsed)
+panel_titles <- c(
+  MAP = 'omega == 0~"(MAP)"',
+  robust_0.2 = 'omega == 0.2',
+  robust_0.35 = 'omega == 0.35',
+  robust_0.5 = 'omega == 0.5'
+)
 
-## ---- switch_design_table_smallest ----
-table_switch_smallest <- table_switch_design("smallest")
+# central point, thus the result under design MAP (the trials are planned for it)
+planned <- sw |>
+  filter(design == "MAP", prior != "vague") |>
+  select(prior_label, x0 = avgT1E, y0 = avgPower)
 
-knitr::kable(
-  table_switch_smallest,
-  format = "latex",
-  booktabs = TRUE,
-  escape = FALSE,
-  row.names = FALSE,
-  align = "lrrrrrrrr",
-  label = "switchdesignsmallest",
-  position = "H",
-  col.names = c("Analysis prior", rep(c("MAP", "Dirac", "Skeptical", "Optimistic"), 2)),
-  caption = "Smallest trials of Table~\\ref{tab:sizes} under the SC: avgT1E and avgPower under four design priors of the control mean, the MAP prior, a Dirac point mass at the historical mean (Dirac), the best historical control study (skeptical) and the worst one (optimistic)."
-) |>
-  kableExtra::add_header_above(c(
-    " " = 1,
-    "avgT1E by design prior" = 4,
-    "avgPower by design prior" = 4
-  )) |>
-  kableExtra::kable_styling(latex_options = "scale_down") # the table has nine columns
+# ends of the arrows, thus the results under the other design priors
+moved <- sw |>
+  filter(design != "MAP", prior != "vague") |>
+  left_join(planned, by = "prior_label") |>
+  mutate(
+    design_prior = factor(design_names[design], levels = design_names),
+    panel = factor(panel_titles[prior], levels = panel_titles)
+  )
+
+# reference lines
+no_borrowing_sw <- sw |> filter(prior == "vague", design == "MAP")
+
+# colorblind friendly colours
+okabe <- palette.colors(palette = "Okabe-Ito", names = TRUE)
+design_cols <- c(
+  Optimistic = okabe[["bluishgreen"]],
+  Dirac = okabe[["orange"]],
+  Skeptical = okabe[["vermillion"]]
+)
+
+ggplot(moved) +
+  geom_vline(xintercept = no_borrowing_sw$avgT1E, linetype = "dashed", linewidth = 0.35) +
+  geom_hline(yintercept = no_borrowing_sw$avgPower, linetype = "dashed", linewidth = 0.35) +
+  geom_segment(
+    aes(x = x0, y = y0, xend = avgT1E, yend = avgPower, colour = design_prior),
+    linewidth = 0.7,
+    arrow = arrow(length = unit(0.14, "cm"))
+  ) +
+  geom_point(aes(x0, y0), colour = okabe[["blue"]], size = 1.8) +
+  scale_colour_manual(values = design_cols, name = NULL) +
+  scale_x_continuous(limits = c(0, max(moved$avgT1E, no_borrowing_sw$avgT1E))) +
+  scale_y_continuous(limits = range(moved$avgPower, no_borrowing_sw$avgPower)) +
+  facet_wrap(~panel, nrow = 1, labeller = label_parsed) +
+  labs(x = "avgT1E", y = "avgPower") +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(size = 11),
+    panel.spacing.x = unit(1.1, "lines")
+  )
 
 
 ## ---- shifted_smallest ----

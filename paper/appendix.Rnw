@@ -9,8 +9,10 @@
 \renewcommand{\thetable}{\thesection\arabic{table}}
 \renewcommand{\thefigure}{\thesection\arabic{figure}}
 
-\section{Proof of the Closed Form Average Power}\label{app:closed}
+\section{Derivations for the Normal Case}\label{app:closed}
 
+\subsection{Closed form average power}
+\label{app:closed_1}
 \paragraph{Derivation of the posterior decision rule}
 
 Let $\bar y_C$ and $\bar y_T$ be the observed sample means of the control and treatment arms.
@@ -162,14 +164,19 @@ Equation~\eqref{eq:app_avgpow} then tends to $0$, so both average metrics conver
 analysis prior with $n_A > 0$.
 \end{itemize}
 
+
+\subsection{Sample size under the DC}
+\label{app:dc_normal}
+For the DC the success condition is $\hat\delta \ge \max\{k, \DV\}$, which makes its avgPower the smaller of the avgPower of the SC and the probability that $\hat\delta$ exceeds $\DV$. The first is Inequality~\eqref{eq:constraint}, and the second is the same inequality with $K^{\SC}$ replaced by $K^{\DV} = \sigma^2 z_{1-\beta}^2/(\delta - \DV)^2$, for $\delta > \DV$. The DC therefore reaches the target avgPower when the left side of Inequality~\eqref{eq:constraint} is at most $1/K^{\DC}$, with $K^{\DC} = \max(K^{\SC}, K^{\DV})$.
+
+\citet{roychoudhury_beyond_2018} note that in a very small trial the DC adds nothing: if the left side is at least $1/K^{\min}$, with $K^{\min} = \sigma^2 z_p^2/\DV^2$, every significant estimate already exceeds $\DV$ and the DC reduces to the SC.
+
+
 \section{Results Under the Dual Criterion}\label{app:dc}
 
-This appendix repeats the sample sizes of Section~\ref{sec:crohn-robust} and the sensitivity analyses of Section~\ref{sec:crohn-drift} under the DC.
+This appendix repeats the sample sizes of Section~\ref{sec:crohn-robust} under the DC. Since the DC requires larger sample sizes, the fixed totals and numbers of controls are larger than under the SC.
 
-\paragraph{Sample size under the DC} For the DC the success condition is $\hat\delta \ge \max\{k, \DV\}$, which makes its avgPower the smaller of the avgPower of the SC and the probability that $\hat\delta$ exceeds $\DV$. The first is Inequality~\eqref{eq:constraint}, and the second is the same inequality with $K^{\SC}$ replaced by $K^{\DV} = \sigma^2 z_{1-\beta}^2/(\delta - \DV)^2$, for $\delta > \DV$. The DC therefore reaches the target avgPower when the left side of Inequality~\eqref{eq:constraint} is at most $1/K^{\DC}$, with $K^{\DC} = \max(K^{\SC}, K^{\DV})$. \citet{roychoudhury_beyond_2018} note that in a very small trial the DC adds nothing: if the left side is at least $1/K^{\min}$, with $K^{\min} = \sigma^2 z_p^2/\DV^2$, every significant estimate already exceeds $\DV$ and the DC reduces to the SC.
-
-The DC needs many more patients than the SC, and its avgT1E is close to zero for every analysis prior, since the second condition rarely holds under the null.
-The best split of the MAP prior puts all patients on treatment at the totals 20, 40 and 60, and moves controls into the trial as the total grows (Tables~\ref{tab:sizesdc} and~\ref{tab:splitsdc}).
+\label{app:dc_MAP}
 
 <<sizes_table_dc, results = "asis">>=
 @
@@ -180,29 +187,17 @@ The best split of the MAP prior puts all patients on treatment at the totals 20,
 <<constrained_table_dc, results = "asis">>=
 @
 
-<<shifted_dc, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splitsdc}, under the DC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the MAP design prior is shifted by $s$ CDAI points. The lines are the analysis priors, the dashed line is the trial without borrowing, and the dark and light gray areas are the sweet spots of the MAP prior and of the robust MAP prior with $\\omega = 0.5$.">>=
-@
-
-<<switch_design_table_dc, results = "asis">>=
-@
-
-<<scaled_dc, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Trials with a total of 40 patients, split as in Table~\\ref{tab:splitsdc}, under the DC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the standard deviations of the MAP design prior are multiplied by a factor $c$ and its means are unchanged. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
-@
-
 \section{Further Sensitivity Results}\label{app:sens}
 
-This appendix reports the exact values of Figure~\ref{fig:switched} and repeats the sensitivity analyses of Section~\ref{sec:crohn-drift} for the smallest trials of Table~\ref{tab:sizes}.
-
-<<switch_design_table, results = "asis">>=
-@
-
-<<switch_design_table_smallest, results = "asis">>=
-@
+This appendix repeats the sensitivity analyses of Section~\ref{sec:crohn-drift} for the smallest trials of Table~\ref{tab:sizes}, which all reach an avgPower of 80\% under the MAP design prior. The conclusions are the same as for the trials of 40 patients, and more marked for the MAP prior, whose smallest trial has no controls: under the skeptical design prior its avgT1E rises to 0.49, against 0.16 or less for the robust priors, and under the optimistic design prior its avgPower falls to 0.63, against 0.75 or more.
 
 <<shifted_smallest, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Smallest trials of Table~\\ref{tab:sizes} under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the MAP design prior is shifted by $s$ CDAI points. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
 @
 
 <<scaled_smallest, fig.width = 6.5, fig.height = 4, fig.pos = "H", fig.cap = "Smallest trials of Table~\\ref{tab:sizes} under the SC: avgPower (upper curves, left axis) and avgT1E (lower curves, right axis) when the standard deviations of the MAP design prior are multiplied by a factor $c$ and its means are unchanged. The lines are the analysis priors, and the dashed line is the trial without borrowing.">>=
+@
+
+<<switched_smallest, fig.width = 7.5, fig.height = 3.2, out.width = "\\textwidth", fig.pos = "H", dev = "cairo_pdf", fig.cap = "Smallest trials of Table~\\ref{tab:sizes} under the SC, with one panel for each analysis prior. Each arrow starts at the blue dot, the avgT1E and avgPower under the MAP design prior for which the trials are planned, and ends at the values under the optimistic design prior $N(36, 4.9^2)$, a Dirac point mass at the historical mean 50, or the skeptical design prior $N(90, 17.6^2)$. The dashed lines are the values of the trial without borrowing.">>=
 @
 
 \section{Example of the Sample Size Calculation in R}\label{app:pkg}
@@ -216,5 +211,5 @@ The code below calculates the sample size for a made up example with three histo
 suppressMessages({library(RBesT); devtools::load_all("pkg", quiet = TRUE)})
 @
 
-<<pkg_example, echo = TRUE, comment = "", cache = TRUE, cache.extra = tools::md5sum(list.files("pkg/R", full.names = TRUE))>>=
+<<pkg_example, echo = TRUE, comment = "#>", cache = TRUE, cache.extra = tools::md5sum(list.files("pkg/R", full.names = TRUE))>>=
 @

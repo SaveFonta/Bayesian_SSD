@@ -2,8 +2,8 @@
 #'
 #' * `ssize_arm2S()` finds the smallest trial in one of three ways: for a fixed allocation ratio
 #'   `n1 / n2` (argument `ratio`), for a fixed treatment arm `n1`, or for a fixed control arm `n2`.
-#' * `ssize_split2S()` finds, for a total `n`, the split with the highest average power.
-#' * `ssize_total2S()` finds the smallest total `n` whose best split, from `ssize_split2S()`, reaches the
+#' * `ssize_alloc2S()` finds, for a total `n`, the allocation with the highest average power.
+#' * `ssize_total2S()` finds the smallest total `n` whose best allocation, from `ssize_alloc2S()`, reaches the
 #'   target power.
 #'
 #' @inheritParams avgoc2S
@@ -20,8 +20,8 @@
 #' @param ... Further arguments passed to [avgoc2S()].
 #'
 #' @return `ssize_arm2S()` returns a one row data frame with `n1`, `n2`, `n_total`, `ratio` and the
-#'   achieved `avg_power`. `ssize_split2S()` and `ssize_total2S()` return the same columns for the best
-#'   split.
+#'   achieved `avg_power`. `ssize_alloc2S()` and `ssize_total2S()` return the same columns for the best
+#'   allocation.
 #'
 #' @examples
 #' library(RBesT)
@@ -34,7 +34,7 @@
 #' ssize_arm2S(prior_t, prior_c, crit, delta = -60, design_prior2 = prior_c, ratio = 2)
 #' # with 24 treated patients fixed, how many concurrent controls are needed
 #' ssize_arm2S(prior_t, prior_c, crit, delta = -60, design_prior2 = prior_c, n1 = 24)
-#' # smallest total sample size, with its best split
+#' # smallest total sample size, with its best allocation
 #' ssize_total2S(prior_t, prior_c, crit, delta = -60, design_prior2 = prior_c)
 #' }
 #' @name ssize2S
@@ -104,10 +104,10 @@ ssize_arm2S <- function(
 
 #' @rdname ssize2S
 #' @export
-ssize_split2S <- function(prior1, prior2, decision, delta, design_prior2, n, tol = 1e-3, ...) {
+ssize_alloc2S <- function(prior1, prior2, decision, delta, design_prior2, n, tol = 1e-3, ...) {
   checkmate::assert_number(n, lower = 0, finite = TRUE)
   avg_power <- make_avg_power(prior1, prior2, decision, delta, design_prior2, ...)
-  alloc_split(avg_power, n, tol)
+  best_allocation(avg_power, n, tol)
 }
 
 #' @rdname ssize2S
@@ -129,7 +129,7 @@ ssize_total2S <- function(
 
   # the best achievable average power never decreases with the total n, so the smallest total is
   # the root of best power minus target
-  gap <- function(x) alloc_split(avg_power, n = x, tol)$avg_power - avgPower
+  gap <- function(x) best_allocation(avg_power, n = x, tol)$avg_power - avgPower
   n_star <- smallest_root(gap, lo = 1, hi = n_max, tol = tol)
 
   if (is.na(n_star)) {
@@ -141,7 +141,7 @@ ssize_total2S <- function(
       avg_power = NA_real_
     ))
   }
-  alloc_split(avg_power, n_star, tol) #call again alloc_split so that output is same format
+  best_allocation(avg_power, n_star, tol) #call again best_allocation so that output is same format
 }
 
 
@@ -191,11 +191,11 @@ smallest_root <- function(gap, lo, hi, tol) {
 }
 
 
-# The best split of a total n:
+# The best allocation of a total n:
 # find the n1 in (0, n] with the highest average power.
 #  optimize never
-# evaluates the end points (0 and n), so we check the split without concurrent controls (n1 = n, n2 = 0) at the end.
-alloc_split <- function(avg_power, n, tol) {
+# evaluates the end points (0 and n), so we check the allocation without concurrent controls (n1 = n, n2 = 0) at the end.
+best_allocation <- function(avg_power, n, tol) {
   opt <- stats::optimize(
     function(a) avg_power(a, n - a),
     interval = c(0, n),

@@ -7,8 +7,8 @@ Builds on the [RBesT](https://opensource.nibr.com/RBesT/) package.
 | Function | Returns |
 |---|---|
 | `avgoc2S()` | the average power and average type I error rate, as a function of the true effect |
-| `ssize_total2S()` | the smallest total sample size reaching a target average power, with its best split |
-| `ssize_split2S()` | the best split of a given total sample size |
+| `ssize_total2S()` | the smallest total sample size reaching a target average power, with its best allocation |
+| `ssize_alloc2S()` | the best allocation of a given total sample size |
 | `ssize_arm2S()` | the smallest size of one arm for a given other arm or allocation ratio |
 
 ## Example
@@ -55,8 +55,8 @@ ssize_total2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
 ssize_arm2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
             delta = 10, design_prior2 = p_MAP, avgPower = 0.9, n2 = 20)
 
-# What is the best split of a fixed total of 40 patients?
-ssize_split2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
+# What is the best allocation of a fixed total of 40 patients?
+ssize_alloc2S(prior1 = p_vague, prior2 = p_robust, decision = decision,
               delta = 10, design_prior2 = p_MAP, n = 40)
 ```
 
