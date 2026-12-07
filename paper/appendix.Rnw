@@ -202,7 +202,7 @@ This appendix repeats the sensitivity analyses of Section~\ref{sec:crohn-drift} 
 
 \section{Example of the Sample Size Calculation in R}\label{app:pkg}
 
-The code below calculates the sample size for a made up example with three historical control arms, with the R package \texttt{avgPowerSSD}, available on Github.
+The code below calculates the sample size for an invented example with three historical control arms, with the R package \texttt{avgPowerSSD}, available on GitHub.
 
 <<pkg_install, echo = TRUE, eval = FALSE>>=
 @
