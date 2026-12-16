@@ -1,7 +1,7 @@
 .PHONY: main main-noappendix diff presentation meeting pkg-doc pkg-check clean clean-all
 
 # commit compared against by make diff, by default the version Held read ("Before Leo's comments")
-OLD ?= 015c9f5
+OLD ?= 8dfe6022abf27d6e7574f224e8362432e520e440
 
 # paper with the appendices: paper/main.pdf
 main:
