@@ -470,7 +470,7 @@ The authors declare no competing interests.
 
 \section*{Software and Data Availability}
 All results are obtained with \texttt{R} 4.6.2 and the package \texttt{RBesT} 1.12.1 \citep{weber_applying_2021}.
-The source code is available at \url{https://github.com/SaveFonta/Bayesian_SSD}, together with the \texttt{R} package \texttt{avgPowerSSD}, which builds on \texttt{RBesT} to compute average metrics
+The source code is available at \url{https://github.com/SaveFonta/Bayesian_SSD}, archived at \doi{10.5281/zenodo.25297670}, together with the \texttt{R} package \texttt{avgPowerSSD}, which builds on \texttt{RBesT} to compute average metrics
 and perform the sample size calculation (see Appendix~\ref{app:pkg} for an example).
 The flat priors on the treatment mean, and on the control mean without borrowing, are approximated by normal priors with standard deviation $100\sigma$.
 The historical placebo arms are given in the dataset \texttt{crohn} from \texttt{RBesT}.
