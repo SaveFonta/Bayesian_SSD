@@ -36,6 +36,17 @@ prior_labels <- c(
   robust_0.5 = "Robust MAP, weight 0.5"
 )
 
+# one colour and one line type per analysis prior, fixed by name, so that a prior keeps its colour in every figure even
+# when some priors are not shown. The line type is matched by name too: no borrowing is the black dashed line.
+prior_colours <- setNames(c(scales::viridis_pal(begin = 0.3, end = 0.9)(4), "black"), prior_labels[ord])
+prior_linetypes <- setNames(c(rep("solid", 4), "dashed"), prior_labels[ord])
+
+# every panel of every figure in a gray box, with ticks on its axes
+boxed <- theme(
+  panel.border = element_rect(fill = NA, colour = "gray40"),
+  axis.ticks = element_line(colour = "gray40")
+)
+
 # Functions of the sensitivity figures (shifted and scaled design prior)
 
 # the results of one rule and one set of designs, with the labels of the legends in the order of the tables
@@ -105,14 +116,11 @@ stack_metrics <- function(d, k_t1e) {
 # the parts that are the same in the shifted and in the scaled figure
 common_layers <- function(k_t1e, t1e_max) {
   list(
-    scale_colour_viridis_d(end = 0.9, name = NULL, guide = guide_legend(nrow = 2)),
-    scale_linetype_manual(
-      values = c("dashed", rep("solid", 4)),
-      name = NULL,
-      guide = guide_legend(nrow = 2)
-    ), # vague prior
+    scale_colour_manual(values = prior_colours, name = NULL, guide = guide_legend(nrow = 2)),
+    scale_linetype_manual(values = prior_linetypes, name = NULL, guide = guide_legend(nrow = 2)),
     scale_y_continuous(
       limits = c(0, 1),
+      expand = expansion(0), # no padding: the curves run up to the box
       breaks = seq(0, 1, by = 0.2),
       name = "avgPower (upper curves)",
       sec.axis = sec_axis(
@@ -122,7 +130,10 @@ common_layers <- function(k_t1e, t1e_max) {
       )
     ), # sec.axis adds the other axis, "~ . / k_t1e" means the other axis divided by kt1e
     theme_minimal(base_size = 11),
-    theme(legend.position = "bottom")
+    # no horizontal grid lines: they would follow the left axis only, and the ticks of the right axis would seem to sit
+    # on the wrong line. The panel is boxed and each y axis gets its own ticks instead. The vertical grid lines stay.
+    boxed,
+    theme(legend.position = "bottom", panel.grid.major.y = element_blank(), panel.grid.minor.y = element_blank())
   )
 }
 
@@ -131,12 +142,13 @@ common_layers <- function(k_t1e, t1e_max) {
 # avgt1e is plotted k_t1e times larger. But the axis still report the correct values!
 # For the smallest designs sweet_spot = FALSE: all the designs reach about 80% at shift 0, as is the one
 # without borrowing, so at negative shifts their avgPower does not rise above it.
-plot_shifted <- function(which_rule, which_set, sweet_spot = TRUE) {
+# `hide`: analysis priors left out of the figure (the sweet spots are still computed on all of them)
+plot_shifted <- function(which_rule, which_set, sweet_spot = TRUE, hide = NULL) {
   d <- drift_data("shifted", which_rule, which_set)
-  k_t1e <- 3
+  k_t1e <- 2.5 # the right axis goes from 0 to 0.4
 
   p <- ggplot(
-    stack_metrics(d, k_t1e),
+    stack_metrics(filter(d, !prior %in% hide), k_t1e),
     aes(
       x = shift,
       y = value,
@@ -165,23 +177,24 @@ plot_shifted <- function(which_rule, which_set, sweet_spot = TRUE) {
         ymax = Inf,
         alpha = 0.12
       ) +
-      annotate("text", x = (sweet_lo + sweet_hi) / 2, y = 0.97, label = "sweet spot", size = 3)
+      annotate("text", x = (sweet_lo + sweet_hi) / 2, y = 0.95, label = "sweet spot", size = 3)
   }
 
   p +
     geom_line(linewidth = 0.8) +
-    common_layers(k_t1e, 0.3) +
+    common_layers(k_t1e, 0.4) +
+    scale_x_continuous(expand = expansion(0)) +
     labs(x = "Shift of the control mean (CDAI points)")
 }
 
 # same plot for the scaled design prior.
 # Here the avgT1E reaches higher values than for the shifts, so a smaller multiplier is enough.
-plot_scaled <- function(which_rule, which_set) {
+plot_scaled <- function(which_rule, which_set, hide = NULL) {
   d <- drift_data("scaled", which_rule, which_set)
   k_t1e <- 2
 
   ggplot(
-    stack_metrics(d, k_t1e),
+    stack_metrics(filter(d, !prior %in% hide), k_t1e),
     aes(
       x = scale,
       y = value,
@@ -191,8 +204,7 @@ plot_scaled <- function(which_rule, which_set) {
     )
   ) +
     geom_line(linewidth = 0.8) +
-    geom_point(size = 1.2) +
-    scale_x_log10(breaks = c(0.5, 1, 2, 5, 10)) + # it is nices since allow to see better 0.5,1 and 2
+    scale_x_log10(breaks = c(0.5, 1, 2, 5, 10), expand = expansion(0)) + # it is nices since allow to see better 0.5,1 and 2
     common_layers(k_t1e, 0.5) +
     labs(x = "Scale factor of the design prior")
 }
@@ -228,7 +240,7 @@ dc <- smallest(K_DC)
 ## ---- normal_table ----
 table_normal <- data.frame(
   c("SC", "DC"),
-  fmt(c(K, K_DC)),
+  fmt(2 * c(K, K_DC)),
   fmt(c(sc$n_T, dc$n_T)),
   fmt(c(sc$n_C, dc$n_C)),
   fmt(c(sc$N, dc$N))
@@ -243,8 +255,8 @@ knitr::kable(
   align = "lrrrr",
   label = "normal",
   position = "H",
-  col.names = c("Criterion", "$K$", r"($n_T$)", r"($n_C$)", r"($n^*$)"),
-  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ with the normal prior $N(50, \sigma^2/20)$ as analysis and design prior, with $n^*$ the total sample size.)"
+  col.names = c("Criterion", "$n_0$", r"($n_T$)", r"($n_C$)", r"($n^*$)"),
+  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ with the normal prior as analysis and design prior, with total sample size $n^*$.)"
 )
 
 ## ---- nstar ----
@@ -260,12 +272,14 @@ p_sc <- ggplot(d, aes(n_A, N)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = K, linetype = "dashed") + #asyntote
   geom_vline(xintercept = 2 * K, linetype = "dotted") + # before the limit, it is a line, after no
-  annotate("text", x = 2 * K, y = max(d$N), label = "2*K^'SC'", parse = TRUE, hjust = -0.3) +
-  annotate("text", x = max(d$n_A), y = K, label = "K^'SC'", parse = TRUE, hjust = 1, vjust = 1.7) +
+  annotate("text", x = 2 * K, y = max(d$N), label = "n[0]^'SC'", parse = TRUE, hjust = -0.3, vjust = 1.2) +
+  annotate("text", x = 0.98 * max(d$n_A), y = K, label = "n[0]^'SC'/2", parse = TRUE, hjust = 1, vjust = 1.3) +
   geom_point(data = data.frame(n_A = n_A, N = smallest_trial(K, n_A)), size = 2.5) + # smallest trial at the prior worth n_A
-  scale_y_continuous(expand = expansion(mult = c(0.2, 0.05))) +
+  scale_x_continuous(expand = expansion(0)) +
+  scale_y_continuous(expand = expansion(mult = c(0.2, 0.05))) + # 20% below, for the label of the asymptote
   labs(x = expression(n[A]), y = expression(n^"*"), title = "Single criterion") +
-  theme_minimal(base_size = 11)
+  theme_minimal(base_size = 11) +
+  boxed
 
 # dual criterion
 d <- data.frame(n_A = seq(0, 20 * K_DC, length.out = 400))
@@ -275,20 +289,22 @@ p_dc <- ggplot(d, aes(n_A, N)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = K_DC, linetype = "dashed") +
   geom_vline(xintercept = 2 * K_DC, linetype = "dotted") +
-  annotate("text", x = 2 * K_DC, y = max(d$N), label = "2*K^'DC'", parse = TRUE, hjust = -0.3) +
+  annotate("text", x = 2 * K_DC, y = max(d$N), label = "n[0]^'DC'", parse = TRUE, hjust = -0.3, vjust = 1.2) +
   annotate(
     "text",
-    x = max(d$n_A),
+    x = 0.98 * max(d$n_A),
     y = K_DC,
-    label = "K^'DC'",
+    label = "n[0]^'DC'/2",
     parse = TRUE,
     hjust = 1,
-    vjust = 1.7
+    vjust = 1.3
   ) +
   geom_point(data = data.frame(n_A = n_A, N = smallest_trial(K_DC, n_A)), size = 2.5) +
-  scale_y_continuous(expand = expansion(mult = c(0.2, 0.05))) + #expand the y axis by 20% below and 5% above, for the labels
+  scale_x_continuous(expand = expansion(0)) +
+  scale_y_continuous(expand = expansion(mult = c(0.2, 0.05))) + # 20% below, for the label of the asymptote
   labs(x = expression(n[A]), y = expression(n^"*"), title = "Dual criterion") +
-  theme_minimal(base_size = 11)
+  theme_minimal(base_size = 11) +
+  boxed
 
 p_sc + p_dc
 
@@ -313,9 +329,12 @@ d$prior <- factor(d$prior, levels = names(analysis))
 
 ggplot(d, aes(x, density, colour = prior)) +
   geom_line(linewidth = 0.8) +
-  scale_colour_viridis_d(end = 0.9, name = NULL) +
+  # the MAP and robust MAP priors in the colours of the sensitivity figures, the normal approximation in gray
+  scale_colour_manual(values = c(Normal = "gray55", prior_colours), breaks = names(analysis), name = NULL) +
+  scale_x_continuous(expand = expansion(0)) +
   labs(x = "Control mean (reduction in CDAI)", y = "Density") +
   theme_minimal(base_size = 11) +
+  boxed +
   theme(legend.position = "bottom") +
   guides(colour = guide_legend(nrow = 2))
 
@@ -349,7 +368,7 @@ knitr::kable(
   align = "lrrrr",
   label = "sizes",
   col.names = c("Analysis prior", r"($n_T$)", r"($n_C$)", r"($n^*$)", "avgT1E"),
-  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the SC, with $n^*$ the total sample size.)"
+  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the SC, with total sample size $n^*$.)"
 )
 #just found out that instead of "//" we can also use this r"()" !!!!
 
@@ -416,7 +435,7 @@ knitr::kable(
   align = "lrrrrr",
   label = "constrained",
   col.names = c("Analysis prior", paste0("$n_C = ", names(treated_sc)[-1], "$")),
-  caption = "Smallest trial reaching an avgPower of 80\\% when only $n_C$ concurrent controls are available, written as $n_T + n_C$, under the SC. A ``-'' means that the avgPower stays below 80\\% for every number of treated patients up to 1000."
+  caption = "Smallest trial reaching an avgPower of 80\\% when only $n_C$ concurrent controls are available, written as $n_T + n_C$, under the SC. A ``-'' means that avgPower stays below 80\\% for every number of treated patients up to 1000."
 )
 
 
@@ -452,17 +471,19 @@ knitr::kable(
   align = "lrrrrrr",
   label = "ess",
   col.names = c("Analysis prior", "ESS", "avgPower", "ESS", "avgPower", "ESS", "avgPower"),
-  caption = "Prior ESS from the moment, ELIR and Morita methods, and avgPower of the resulting trial, under the SC."
+  caption = "Prior ESS from the moment, ELIR and Morita methods, and avgPower of the smallest trial that satisfies Inequality~\\eqref{eq:constraint} with the prior ESS as $n_A$, for a target of 80\\%, under the SC."
 ) |>
   kableExtra::add_header_above(c(" " = 1, "Moment" = 2, "ELIR" = 2, "Morita" = 2))
 
 
 ## ---- shifted ----
-plot_shifted("SC", "fixed")
+# the robust MAP prior with weight 0.35 lies between the weights 0.2 and 0.5 and is left out to avoid clutter, here and in
+# Figures C1 and C2 (it stays in the tables, in Figure 5 and in Figure C3)
+plot_shifted("SC", "fixed", hide = "robust_0.35")
 
 
 ## ---- scaled ----
-plot_scaled("SC", "fixed")
+plot_scaled("SC", "fixed", hide = "robust_0.35")
 
 
 ## ---- switch_helpers ----
@@ -538,11 +559,18 @@ ggplot(moved) +
   ) +
   geom_point(aes(x0, y0), colour = okabe[["blue"]], size = 1.8) +
   scale_colour_manual(values = design_cols, name = NULL) +
-  scale_x_continuous(breaks = seq(0, 0.3, by = 0.1), limits = c(0, max(moved$avgT1E))) +
-  scale_y_continuous(breaks = seq(0.7, 0.9, by = 0.1), limits = c(no_borrowing_sw$avgPower, max(moved$avgPower))) +
+  scale_x_continuous(breaks = seq(0, 0.3, by = 0.1), limits = c(0, max(moved$avgT1E)), expand = expansion(0)) +
+  scale_y_continuous(
+    breaks = seq(0.7, 0.9, by = 0.1),
+    # just below the avgPower without borrowing, so that its dashed line is not hidden by the box
+    limits = c(no_borrowing_sw$avgPower - 0.01, max(moved$avgPower)),
+    expand = expansion(0)
+  ) +
+  coord_cartesian(clip = "off") + # no padding, so the arrowheads at the limits are drawn whole over the box
   facet_wrap(~panel, nrow = 1, labeller = label_parsed) +
   labs(x = "avgT1E", y = "avgPower") +
   theme_minimal(base_size = 11) +
+  boxed +
   theme(
     legend.position = "bottom",
     panel.grid.minor = element_blank(),
@@ -595,7 +623,7 @@ knitr::kable(
   label = "sizesdc",
   position = "H",
   col.names = c("Analysis prior", r"($n_T$)", r"($n_C$)", r"($n^*$)", r"(avgT1E ($\times 10^{-5}$))"),
-  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the DC, with $n^*$ the total sample size, the avgT1E in units of $10^{-5}$.)"
+  caption = r"(Smallest trial that reaches an avgPower of 80\% at $\delta = 60$ under the DC, with total sample size $n^*$, avgT1E in units of $10^{-5}$.)"
 )
 
 
@@ -649,7 +677,7 @@ knitr::kable(
   label = "constraineddc",
   position = "H",
   col.names = c("Analysis prior", paste0("$n_C = ", names(treated_dc)[-1], "$")),
-  caption = "Smallest trial reaching an avgPower of 80\\% when only $n_C$ concurrent controls are available, written as $n_T + n_C$, under the DC. A ``-'' means that the avgPower stays below 80\\% for every number of treated patients up to 1000."
+  caption = "Smallest trial reaching an avgPower of 80\\% when only $n_C$ concurrent controls are available, written as $n_T + n_C$, under the DC. A ``-'' means that avgPower stays below 80\\% for every number of treated patients up to 1000."
 )
 
 
@@ -726,11 +754,13 @@ ggplot(moved) +
   ) +
   geom_point(aes(x0, y0), colour = okabe[["blue"]], size = 1.8) +
   scale_colour_manual(values = design_cols, name = NULL) +
-  scale_x_continuous(limits = c(0, max(moved$avgT1E, no_borrowing_sw$avgT1E))) +
-  scale_y_continuous(limits = range(moved$avgPower, no_borrowing_sw$avgPower)) +
+  scale_x_continuous(limits = c(0, max(moved$avgT1E, no_borrowing_sw$avgT1E)), expand = expansion(0)) +
+  scale_y_continuous(limits = range(moved$avgPower, no_borrowing_sw$avgPower - 0.01), expand = expansion(0)) +
+  coord_cartesian(clip = "off") +
   facet_wrap(~panel, nrow = 1, labeller = label_parsed) +
   labs(x = "avgT1E", y = "avgPower") +
   theme_minimal(base_size = 11) +
+  boxed +
   theme(
     legend.position = "bottom",
     panel.grid.minor = element_blank(),
@@ -740,8 +770,8 @@ ggplot(moved) +
 
 
 ## ---- shifted_smallest ----
-plot_shifted("SC", "smallest", sweet_spot = FALSE)
+plot_shifted("SC", "smallest", sweet_spot = FALSE, hide = "robust_0.35")
 
 
 ## ---- scaled_smallest ----
-plot_scaled("SC", "smallest")
+plot_scaled("SC", "smallest", hide = "robust_0.35")

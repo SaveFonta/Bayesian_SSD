@@ -24,6 +24,8 @@
 *.toc
 *.synctex.gz
 paper/main.tex
+paper/diff.tex
+paper/diff_build/
 paper/figure/
 paper/cache/
 paper/*-concordance.tex

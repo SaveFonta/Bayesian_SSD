@@ -1,4 +1,7 @@
-.PHONY: main main-noappendix presentation meeting pkg-doc pkg-check clean clean-all
+.PHONY: main main-noappendix diff presentation meeting pkg-doc pkg-check clean clean-all
+
+# commit compared against by make diff, by default the version Held read ("Before Leo's comments")
+OLD ?= 015c9f5
 
 # paper with the appendices: paper/main.pdf
 main:
@@ -8,6 +11,16 @@ main:
 # \noappendix is defined on the command line and skips the appendix block of main.Rnw.
 main-noappendix:
 	cd paper && Rscript -e 'knitr::knit("main.Rnw")' && latexmk -pdf -jobname=main_noappendix -pdflatex='pdflatex %O "\def\noappendix{}\input{%S}"' main.tex
+
+# changes since the commit OLD, additions in blue, deletions in red: paper/diff.pdf
+# The old paper is taken from git into paper/diff_build/, both versions are knitted, and latexdiff compares them.
+diff:
+	rm -rf paper/diff_build && mkdir paper/diff_build
+	git archive $(OLD) | tar -x -C paper/diff_build
+	cd paper/diff_build/paper && Rscript -e 'knitr::knit("main.Rnw")'
+	cd paper && Rscript -e 'knitr::knit("main.Rnw")'
+	latexdiff paper/diff_build/paper/main.tex paper/main.tex > paper/diff.tex
+	cd paper && latexmk -pdf diff.tex
 
 # meeting deck: slides/held_meeting_short.pdf (bibliography: paper/references.bib)
 presentation:
@@ -30,6 +43,8 @@ clean:
 	-cd paper && latexmk -c main.tex
 	-cd paper && latexmk -c -jobname=main_noappendix main.tex
 	cd paper && rm -f appendix.aux main.bbl main_noappendix.bbl main-concordance.tex main.synctex.gz main_noappendix.synctex.gz main.tex
+	-cd paper && latexmk -c diff.tex
+	cd paper && rm -rf diff.tex diff.bbl diff_build
 	cd slides && latexmk -c held_meeting_short.tex
 	cd slides && rm -f held_meeting_short.nav held_meeting_short.snm held_meeting_short.toc held_meeting_short.run.xml held_meeting_short.bbl held_meeting_short.bcf
 	cd slides && latexmk -c kopp_schneider_meeting.tex
@@ -38,5 +53,5 @@ clean:
 
 # clean, and also remove the PDFs of the paper and of the decks and the figures knitr made in paper/figure
 clean-all: clean
-	rm -f paper/main.pdf paper/main_noappendix.pdf slides/held_meeting_short.pdf slides/kopp_schneider_meeting.pdf
+	rm -f paper/main.pdf paper/main_noappendix.pdf paper/diff.pdf slides/held_meeting_short.pdf slides/kopp_schneider_meeting.pdf
 	rm -rf paper/figure

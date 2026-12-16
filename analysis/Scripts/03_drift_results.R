@@ -105,7 +105,9 @@ scaled_case <- function(case) {
   evaluate_design(case, modified_MAP(scale = case$scale))
 }
 
-scaled <- expand_grid(design_cases, scale = c(0.5, 1, 2, 5, 10)) |> # every design with every factor
+# factors evenly spaced on the log scale from 0.5 to 10, plus 1, 2 and 5: the figures draw them as smooth curves
+scale_grid <- sort(unique(c(exp(seq(log(0.5), log(10), length.out = 25)), 1, 2, 5)))
+scaled <- expand_grid(design_cases, scale = scale_grid) |> # every design with every factor
   run_rows(scaled_case, cores)
 
 
